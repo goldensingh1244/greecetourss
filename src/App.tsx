@@ -3,18 +3,31 @@ import reference from './reference.json'
 
 const site = 'https://www.thomascook.in'
 const asset = '/europe/'
-const shell = 'mx-auto w-full max-w-[1320px] px-3 md:max-[1438px]:max-w-[1140px]'
+const shell = 'mx-auto w-full max-w-[1320px] px-3 min-[1200px]:max-[1438px]:max-w-[1140px]'
 const blue = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-4 font-medium text-white transition-colors hover:bg-[#fee900] hover:text-ink'
 const input = 'min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 text-sm text-ink placeholder:text-[#565e73]'
 const nav = [
-  { label: 'Holidays', icon: 'holidays-01', href: '/holidays', menu: [['International', '/holidays/international-tour-packages'], ['India & Around', '/holidays/india-tour-packages'], ['Europe', '/holidays/international-tour-packages/europe-tour-packages?src=HOID2-Europe'], ['Japan', '/holidays/international-tour-packages/japan-tour-packages'], ['Dubai', '/holidays/international-tour-packages/dubai-tour-packages']] },
-  { label: 'Forex', icon: 'forex-01', href: '/foreign-exchange', menu: [['Buy Forex', '/foreign-exchange/buy-forex'], ['Sell Forex', '/foreign-exchange/sell-forex'], ['Forex Cards', '/forex-card']] },
+  { label: 'Holidays', icon: 'holidays-01', href: '/holidays', menu: true },
+  { label: 'Forex', icon: 'forex-01', href: '/foreign-exchange', menu: true },
   { label: 'Flights', icon: 'flight-01', href: '/flights' },
   { label: 'Hotels', icon: 'hotel-01', href: '/hotels' },
   { label: 'Cruise', icon: 'cruise-01', href: 'https://cruise.thomascook.in/' },
   { label: 'Customize Trip', icon: '', href: 'https://customize.thomascook.in/' },
-  { label: 'More', icon: 'more-01', href: '/holidays', menu: [['Visa', '/visa'], ['Travel Insurance', '/travel-insurance'], ['Travel Blogs', '/blog/'], ['Edge Rewards', 'https://edgerewards.thomascook.in/Login']] },
+  { label: 'More', icon: 'more-01', href: '/product-offers', menu: true },
 ]
+const menus: Record<string, { title: string; links: string[][] }[]> = {
+  Holidays: [
+    { title: 'International', links: ['Europe', 'Japan', 'Bali', 'Singapore', 'Malaysia', 'Vietnam', 'Australia', 'Mauritius', 'Maldives', 'Turkey', 'Dubai', 'Thailand'].map((label) => [label, `/holidays/international-tour-packages/${label.toLowerCase()}-tour-packages`]) },
+    { title: 'India & Around', links: [['Himachal', '/holidays/india-tour-packages/himachal-pradesh-tour-packages'], ['Bhutan', '/holidays/india-tour-packages/bhutan-tour-packages'], ['Char Dham', '/holidays/india-tour-packages/char-dham-tour-packages'], ['Kerala', '/holidays/india-tour-packages/kerala-tour-packages'], ['Goa', '/holidays/india-tour-packages/goa-tour-packages'], ['Kashmir', '/holidays/india-tour-packages/kashmir-tour-packages']] },
+    { title: 'Pathfndr', links: [['Customize Trip', 'https://customize.thomascook.in/']] },
+  ],
+  Forex: [
+    { title: 'Forex Services', links: [['Buy Forex', '/foreign-exchange/buy-forex-online'], ['Sell Forex', '/foreign-exchange/sell-forex-online'], ['Reload Card', '/foreign-exchange/reload-forex-card'], ['Send Money Abroad', '/remit-from-india'], ['Currency Converter', '/foreign-exchange/currency-converter/usd-to-inr']] },
+    { title: 'Card Services', links: [['Borderless Travel Card', '/foreign-exchange/borderless-prepaid-multicurrency-card'], ['Study Buddy Card', '/study-buddy-card'], ['One Currency Card', '/foreign-exchange/one-currency-card']] },
+    { title: 'Rate Card', links: [['Rate Card', '/foreign-exchange/forex-rate-card']] },
+  ],
+  More: [{ title: 'More', links: [['Eurail', '/eurail'], ['Gift cards', '/gift-cards'], ['Offers', '/product-offers'], ['Forex Offers', '/product-offers/forex-offers'], ['Flights & Hotels Offers', '/flight-hotel-offers'], ['Loyalty Points', 'https://edgerewards.thomascook.in/Login'], ['MICE', '/mice-travel/mice'], ['Careers', '/mycareer/career'], ['Blogs', '/blog/']] }],
+}
 const sortOptions = ['Select an option', 'Price Low to High', 'Price High to Low', 'Duration Low to High', 'Duration High to Low']
 const months = Array.from({ length: 12 }, (_, i) => {
   const now = new Date()
@@ -60,6 +73,15 @@ function Photo({ name, alt, className = '', eager = false }: { name: string; alt
 }
 
 function Header() {
+  const [menu, setMenu] = useState('')
+  const [menuTab, setMenuTab] = useState(0)
+  const navRef = useRef<HTMLElement>(null)
+  const open = (name: string) => { if (name !== menu) { setMenu(name); setMenuTab(0) } }
+  useEffect(() => {
+    const closeOutside = (e: PointerEvent) => { if (e.target instanceof Node && !navRef.current?.contains(e.target)) setMenu('') }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [])
   return <>
     <header className="hidden bg-white min-[1025px]:block">
       <div className={`${shell} flex h-9 items-center justify-end gap-4 text-xs text-[#464c5e]`}>
@@ -69,14 +91,21 @@ function Header() {
       <div className="border-y border-[#edeef1]">
         <div className={`${shell} flex min-h-[54px] items-center justify-between gap-4`}>
           <a href={site} className="flex min-h-11 items-center"><img src={asset + 'logo.png'} alt="Thomas Cook" className="w-[170px] min-[1440px]:w-[202px]" /></a>
-          <nav aria-label="Main navigation" className="flex items-center gap-3 min-[1440px]:gap-5">{nav.map((item) => <div key={item.label} className="group relative">
-            <a href={absolute(item.href)} className={`flex min-h-[52px] items-center gap-1.5 whitespace-nowrap font-medium hover:text-brand ${item.label === 'Holidays' ? 'text-brand' : 'text-[#565e73]'}`}>
-              {item.icon ? <Icon name={item.icon} sprite="icons" size={25} /> : <img className="size-7" src={asset + 'custom.png'} alt="" />} {item.label}{item.menu && <Icon name="chevron-down" size={14} />}
-            </a>
-            {item.menu && <div className="invisible absolute left-0 top-full z-30 min-w-48 rounded-lg border border-line bg-white py-1 opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-              {item.menu.map(([label, href]) => <a key={label} href={absolute(href)} className="flex min-h-11 items-center px-4 hover:bg-mist hover:text-brand">{label}</a>)}
-            </div>}
-          </div>)}</nav>
+          <nav ref={navRef} aria-label="Main navigation" className="flex items-center gap-3 min-[1440px]:gap-5" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setMenu('') }} onKeyDown={(e) => { if (e.key === 'Escape' && menu) { navRef.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus(); setMenu('') } }}>
+            {nav.map((item) => {
+              const cls = `relative flex min-h-[52px] items-center gap-1.5 whitespace-nowrap font-medium hover:text-brand ${item.label === 'Holidays' || menu === item.label ? 'text-brand' : 'text-[#565e73]'}`
+              const content = <>{item.icon ? <Icon name={item.icon} sprite="icons" size={25} /> : <><img className="size-7" src={asset + 'custom.png'} alt="" /><span className="absolute top-0 right-0 rounded-sm bg-[#fee900] px-1 text-xs text-ink">NEW</span></>} {item.label}{item.menu && <Icon name="chevron-down" size={14} />}</>
+              const expanded = menu === item.label
+              const sections = menus[item.label]
+              return <div key={item.label} className="relative" onPointerEnter={(e) => { if (e.pointerType === 'mouse') open(item.menu ? item.label : '') }} onPointerLeave={(e) => { if (e.pointerType === 'mouse' && !e.currentTarget.contains(document.activeElement)) setMenu((current) => current === item.label ? '' : current) }}>
+                {item.menu ? <button className={cls} aria-expanded={expanded} aria-controls={`nav-${item.label}`} onClick={() => expanded ? setMenu('') : open(item.label)}>{content}</button> : <a className={cls} href={absolute(item.href)}>{content}</a>}
+                {sections && <div hidden={!expanded} id={`nav-${item.label}`} className={`absolute top-full z-30 overflow-hidden rounded-xl border border-line bg-white shadow-lg ${sections.length > 1 ? 'left-0 w-[470px]' : 'right-0 w-56'}`}>
+                  {sections.length > 1 && <div className="flex gap-3 border-b border-line bg-mist px-3">{sections.map((section, index) => <button key={section.title} aria-pressed={menuTab === index} onClick={() => setMenuTab(index)} className={`min-h-11 border-b-2 px-2 font-medium ${menuTab === index ? 'border-brand text-brand' : 'border-transparent'}`}>{section.title}</button>)}</div>}
+                  <div className={`grid gap-1 p-2 ${sections.length > 1 ? 'grid-cols-2' : ''}`}>{(sections[expanded ? menuTab : 0]?.links ?? []).map(([label, href]) => <a key={label} href={absolute(href)} className="flex min-h-11 items-center rounded px-3 hover:bg-mist hover:text-brand">{label}</a>)}</div>
+                </div>}
+              </div>
+            })}
+          </nav>
           <a href={site + '/MyAccount/my-bookings.html'} className="flex min-h-10 items-center gap-1 rounded-full border border-brand px-4 font-medium text-brand hover:bg-mist">Login <Icon name="log-in" sprite="icons" /></a>
         </div>
       </div>
@@ -89,16 +118,16 @@ function Hero({ onSearch }: { onSearch: (value: string) => void }) {
   const [value, setValue] = useState('')
   const [open, setOpen] = useState(false)
   const options = ['Europe', 'Switzerland', 'France', 'Italy', 'Dubai', 'Japan', 'Bali'].filter((x) => !value || x.toLowerCase().includes(value.toLowerCase()))
-  return <section className="relative isolate h-[178px] bg-[#35475b] md:mt-2 md:h-[270px] min-[1440px]:h-[350px]">
+  return <section className="relative isolate h-[178px] bg-[#35475b] min-[768px]:mt-2 min-[768px]:h-[270px] min-[1440px]:h-[350px]">
     <Photo name="banner.jpg" alt="" eager className="absolute inset-0 -z-20 size-full object-cover object-center" />
     <div className="absolute inset-0 -z-10 bg-black/60" />
-    <h1 className="absolute top-[35%] w-full -translate-y-1/2 text-center font-heading text-[20px] font-semibold text-white md:top-[41%] md:text-[42px] min-[1440px]:text-[56px]">Europe Tour Packages</h1>
-    <div className="absolute top-[75%] left-1/2 z-10 w-[270px] -translate-x-1/2 -translate-y-1/2 md:top-[63%] md:w-[499px] min-[1440px]:w-[599px]">
+    <h1 className="absolute top-[35%] w-full -translate-y-1/2 text-center font-heading text-[20px] font-semibold text-white min-[768px]:top-[45%] min-[768px]:text-[42px] min-[1440px]:text-[56px]">Europe Tour Packages</h1>
+    <div className="absolute top-[75%] left-1/2 z-10 w-[270px] -translate-x-1/2 -translate-y-1/2 min-[768px]:top-[69%] min-[768px]:w-[499px] min-[1440px]:w-[599px]" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }} onKeyDown={(e) => { if (e.key === 'Escape') { e.currentTarget.querySelector('input')?.focus(); setOpen(false) } }}>
       <form role="search" onSubmit={(e) => { e.preventDefault(); onSearch(value.trim().toLowerCase() === 'europe' ? '' : value); setOpen(false) }} className="relative">
-        <input aria-label="Search destinations or packages" value={value} onChange={(e) => { setValue(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }} placeholder="Search “Dubai”" className="h-11 w-full rounded-full bg-white pr-14 pl-11 text-ink shadow md:h-[52px] md:pl-5 min-[1440px]:h-[66px] min-[1440px]:text-lg" />
-        <button aria-label="Search" className="absolute inset-y-0 left-0 my-auto flex size-11 items-center justify-center rounded-full md:right-1 md:left-auto md:bg-brand md:text-white min-[1440px]:size-14"><Icon name="search" size={21} /></button>
+        <input aria-label="Search destinations or packages" value={value} onChange={(e) => { setValue(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} placeholder="Search “Dubai”" className="h-11 w-full rounded-full bg-white pr-14 pl-11 text-ink shadow min-[768px]:h-[52px] min-[768px]:pl-5 min-[1440px]:h-[66px] min-[1440px]:text-lg" />
+        <button aria-label="Search" className="absolute inset-y-0 left-0 my-auto flex size-11 items-center justify-center rounded-full min-[768px]:right-1 min-[768px]:left-auto min-[768px]:bg-brand min-[768px]:text-white min-[1440px]:size-14"><Icon name="search" size={21} /></button>
       </form>
-      {open && <div onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.parentElement?.contains(e.relatedTarget)) setOpen(false) }} className="absolute top-full mt-2 w-full rounded-xl border border-line bg-white p-3 shadow-lg">
+      {open && <div className="absolute top-full mt-2 w-full rounded-xl border border-line bg-white p-3 shadow-lg">
         <div className="flex items-center justify-between"><strong>{value ? 'Destinations' : 'Most Searched International Destinations'}</strong><button aria-label="Close suggestions" onClick={() => setOpen(false)} className="grid size-11 place-items-center"><Icon name="x" /></button></div>
         {options.length ? options.map((x) => <a key={x} onClick={x === 'Europe' ? (e) => { e.preventDefault(); onSearch(''); setOpen(false) } : undefined} href={`${site}/holidays/international-tour-packages/${slug(x)}-tour-packages`} className="flex min-h-11 items-center justify-between rounded px-2 hover:bg-mist">{x}<Icon name="chevron-right" size={16} /></a>) : <p>No matching destinations. Search to filter the listed packages.</p>}
       </div>}
@@ -142,7 +171,8 @@ function Range({ name, value, minmax, change, format }: { name: string; value: B
 
 function FilterOptions({ group, selected, onToggle, children }: { group: FilterGroup; selected: string[]; onToggle: (title: string, value: string) => void; children?: ReactNode }) {
   const [query, setQuery] = useState('')
-  return <details open={group.title !== 'Month of Travel'} className="group border-b border-line px-4 py-1">
+  const [expanded, setExpanded] = useState(group.title !== 'Month of Travel')
+  return <details open={expanded} onToggle={(e) => setExpanded(e.currentTarget.open)} className="group border-b border-line px-4 py-1">
     <summary className="flex min-h-11 cursor-pointer items-center justify-between font-semibold">{group.title}<span className="group-open:rotate-180"><Icon name="chevron-down-black" /></span></summary>
     {group.search && <input aria-label={`Search ${group.title.toLowerCase()}`} value={query} onChange={(e) => setQuery(e.target.value)} className={input} placeholder="Search" />}
     <div className="max-h-48 overflow-y-auto">{group.options.filter((opt) => opt.toLowerCase().includes(query.toLowerCase())).map((opt) => <label key={opt} className="flex min-h-11 cursor-pointer items-center gap-2">
@@ -155,23 +185,26 @@ function FilterOptions({ group, selected, onToggle, children }: { group: FilterG
 function TourCard({ tour, compare, selected, toggle, show, list }: { tour: Tour; compare: boolean; selected: boolean; toggle: () => void; show: (name: string) => void; list: boolean }) {
   const [image, setImage] = useState(0)
   const [wish, setWish] = useState(false)
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
+  const move = (step: number) => setImage((i) => (i + step + tour.pictures.length) % tour.pictures.length)
+  const badge = 'rounded border border-[#edeef1] bg-[#f6f7f9] px-2 py-1 font-semibold text-brand'
   return <article className={`group flex h-full min-w-0 flex-col gap-3 rounded-xl border border-line bg-white p-3 transition-transform hover:-translate-y-1 min-[1440px]:gap-4 min-[1440px]:rounded-2xl min-[1440px]:p-4 ${list ? 'lg:flex-row' : ''}`}>
-    <div className={`relative h-48 shrink-0 overflow-hidden rounded-lg bg-[#dce9f5] ${list ? 'lg:h-[230px] lg:w-[33%] lg:max-w-[360px]' : 'w-full'}`}>
+    <div className={`relative h-48 shrink-0 touch-pan-y overflow-hidden rounded-lg bg-[#dce9f5] ${list ? 'lg:h-[230px] lg:w-[33%] lg:max-w-[360px]' : 'w-full'}`} onTouchStart={(e) => { touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }} onTouchEnd={(e) => { if (!touchStart.current) return; const dx = e.changedTouches[0].clientX - touchStart.current.x; const dy = e.changedTouches[0].clientY - touchStart.current.y; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1); touchStart.current = null }}>
       <Photo name={tour.pictures[image]} alt={`Destination scenery for ${tour.name}`} className="size-full object-cover" eager={tour.id < 3} />
       <span className="absolute top-2 left-0 flex items-center gap-1 rounded-r-md bg-[#fee900] px-2 py-1 text-xs font-medium"><Icon name={tour.tag === 'Cruise Stay Free' ? 'Cruise-Stay-Free' : 'Most-Booked'} sprite="tags" size={14} /> {tour.tag}</span>
-      <button type="button" aria-label={wish ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={wish} onClick={() => setWish(!wish)} className="absolute top-1 right-1 grid size-11 place-items-center rounded-full bg-white text-brand shadow"><span className="text-[22px]" aria-hidden="true">{wish ? '♥' : '♡'}</span></button>
-      <button type="button" aria-label="Previous photo" onClick={() => setImage((image + tour.pictures.length - 1) % tour.pictures.length)} className="absolute top-1/2 left-1 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 opacity-0 focus:opacity-100 group-hover:opacity-100"><Icon name="chevron-left" size={17} /></button>
-      <button type="button" aria-label="Next photo" onClick={() => setImage((image + 1) % tour.pictures.length)} className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 opacity-0 focus:opacity-100 group-hover:opacity-100"><Icon name="chevron-right" size={17} /></button>
+      <button type="button" aria-label={wish ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={wish} onClick={() => setWish(!wish)} className="absolute top-1 right-1 grid size-11 place-items-center rounded-full border border-white/30 bg-black/60 text-white backdrop-blur-sm"><span className="text-[22px]" aria-hidden="true">{wish ? '♥' : '♡'}</span></button>
+      <button type="button" aria-label="Previous photo" onClick={() => move(-1)} className="absolute top-1/2 left-1 grid size-11 -translate-y-1/2 place-items-center rounded-full md:opacity-0 md:focus:opacity-100 md:group-hover:opacity-100"><span className="grid size-6 place-items-center rounded-full bg-white shadow"><Icon name="chevron-left" size={17} /></span></button>
+      <button type="button" aria-label="Next photo" onClick={() => move(1)} className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full md:opacity-0 md:focus:opacity-100 md:group-hover:opacity-100"><span className="grid size-6 place-items-center rounded-full bg-white shadow"><Icon name="chevron-right" size={17} /></span></button>
       <label className={`absolute right-2 bottom-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-3 text-sm transition-opacity ${compare || selected ? 'opacity-100' : 'md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100'}`}><input type="checkbox" aria-label={`Add ${tour.name} to Compare`} checked={selected} onChange={toggle} /> Add to Compare</label>
     </div>
     <div className="flex min-w-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-y-1 text-xs">
-        <span className="rounded-l-sm bg-[#0f4ca4] px-2 py-1 font-medium text-white">{tour.days - 1}N/{tour.days}D</span><span className="rounded-r-sm bg-[#eff8ff] px-2 py-1 font-medium text-brand">Group Tour</span>
-        <span className="ml-auto flex items-center gap-1 rounded bg-[#f6f7f9] px-2 py-1"><Icon name="star" sprite="tags" size={14} /><b>{tour.rating}</b> ({tour.reviews})</span>
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        <span className={badge}>{tour.days - 1}N/{tour.days}D</span><span className={badge}>Group Tour</span>
+        <span className="ml-auto flex items-center gap-1 px-1 py-1"><Icon name="star" sprite="tags" size={14} /><b>{tour.rating}</b> <span className="text-[#565e73]">({tour.reviews})</span></span>
       </div>
       <h3 className="mt-2 min-h-10 text-sm leading-5 font-medium"><a href={tour.url} className="hover:text-brand hover:underline">{tour.name}</a></h3>
       <p className="min-h-10 text-sm leading-5 text-[#464c5e] line-clamp-2" title={tour.route.join(' • ')}>{tour.route.join(' • ')}</p>
-      <div className="mt-2 grid grid-cols-6 gap-0.5">{inclusions.map(([label, icon]) => <button type="button" key={label} onClick={() => show(label)} className="flex min-h-12 min-w-0 flex-col items-center justify-start gap-1 rounded text-center text-xs leading-tight text-[#464c5e] hover:bg-mist hover:text-brand"><Icon name={icon} sprite="icons" size={26} /><span>{label}</span></button>)}</div>
+      <div className="mt-2 flex flex-wrap items-start justify-between gap-x-1 pb-2">{inclusions.map(([label, icon]) => <button type="button" key={label} onClick={() => show(label)} className="flex min-h-12 min-w-11 flex-1 flex-col items-center justify-start gap-1 rounded px-0.5 text-center text-xs leading-tight text-[#464c5e] hover:bg-mist hover:text-brand"><Icon name={icon} sprite="icons" size={26} /><span>{label}</span></button>)}</div>
       <div className="mt-auto flex min-w-0 flex-wrap items-end justify-between gap-x-2 gap-y-1 border-t border-dashed border-line pt-2">
         <div><div className="flex items-center gap-1.5 text-xs"><s>₹ {rupees(Math.round(tour.price / (1 - tour.saving / 100) / 100) * 100)}</s><span className="rounded bg-[#e8f7ec] px-1.5 py-0.5 font-semibold text-[#136137]">{tour.saving}% OFF</span></div><div className="mt-0.5 flex flex-wrap items-baseline gap-x-1"><strong className="text-[17px]">₹ {rupees(tour.price)}</strong><span className="text-xs text-[#464c5e]">Starting price per adult</span></div></div>
         <a className={`${blue} ml-auto rounded-md px-3 text-xs`} href={tour.url}>{tour.action}</a>
@@ -182,7 +215,7 @@ function TourCard({ tour, compare, selected, toggle, show, list }: { tour: Tour;
 
 function HelpForm() {
   const [sent, setSent] = useState(false)
-  return <section className="col-span-full rounded-xl bg-[#0f4ca4] p-4 text-white md:p-6">
+  return <section className="col-span-full rounded-xl border border-[#d1e9ff] bg-linear-[225deg,#286ecc,#1755c3] p-4 text-white md:p-6">
     <h2 className="text-xl font-semibold">Let us Help you Decide</h2>
     <p className="mt-1">Plan your trip with travel experts for perfectly designed packages.</p>
     {sent ? <p role="status" className="mt-4">Preview only — your enquiry was not sent. Call <a className="underline" href="tel:18002099100">1800-2099-100</a> to speak to Thomas Cook.</p> : <form className="mt-4" onSubmit={(e) => { e.preventDefault(); setSent(true) }}>
@@ -215,9 +248,9 @@ function BelowListing() {
   return <>
     <section className={`${shell} py-10`}><div className="mx-auto max-w-[1080px]">
       <h2 className="mb-6 text-center text-2xl font-semibold">Frequently Asked Questions</h2>
-      <div className="grid gap-2">{reference.faq.slice(0, all ? undefined : 5).map(([question, answer], i) => <article key={question} className="overflow-hidden rounded-lg border border-line">
-        <h3><button className={`flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left font-medium hover:bg-mist ${faq === i ? 'bg-mist text-brand' : ''}`} onClick={() => setFaq(faq === i ? null : i)} aria-expanded={faq === i} aria-controls={`answer-${i}`}>{question}<span aria-hidden="true">{faq === i ? '−' : '+'}</span></button></h3>
-        <p id={`answer-${i}`} hidden={faq !== i} className="px-4 py-3 text-[#464c5e]">{answer}</p>
+      <div className="grid gap-2">{reference.faq.slice(0, all ? undefined : 5).map(([question, answer], i) => <article key={question} className={`overflow-hidden rounded-lg border shadow-sm ${faq === i ? 'border-transparent bg-linear-[225deg,#286ecc,#1755c3] text-white shadow-lg' : 'border-[#edeef1] bg-white'}`}>
+        <h3><button className={`flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left ${faq === i ? 'font-semibold' : 'font-medium hover:bg-mist'}`} onClick={() => setFaq(faq === i ? null : i)} aria-expanded={faq === i} aria-controls={`answer-${i}`}>{question}<span aria-hidden="true">{faq === i ? '−' : '+'}</span></button></h3>
+        <p id={`answer-${i}`} hidden={faq !== i} className="px-4 pb-4">{answer}</p>
       </article>)}</div>
       <button className={`${blue} mx-auto mt-5 flex w-fit`} onClick={() => { if (all && faq !== null && faq >= 5) setFaq(0); setAll(!all) }}>{all ? 'Show Less' : 'Show More'}</button>
     </div></section>
@@ -272,6 +305,7 @@ export default function App() {
   const active = Object.entries(selection).flatMap(([key, options]) => options.map((label) => ({ key, label })))
   const nightChanged = nightRange.some((n, i) => n !== limits.nights[i])
   const priceChanged = priceRange.some((n, i) => n !== limits.price[i])
+  const searchTerm = query.trim()
   const count = active.length + Number(nightChanged) + Number(priceChanged)
   const setOption = (key: string, label: string) => setSelection((s) => {
     const a = s[key] ?? []
@@ -279,7 +313,7 @@ export default function App() {
   })
   const reset = () => { setSelection({}); setQuery(''); setNightRange(limits.nights); setPriceRange(limits.price) }
   const baseResults = tours.filter((t) => {
-    const search = query.trim().toLowerCase()
+    const search = searchTerm.toLowerCase()
     return (!search || [t.name, ...t.route, ...t.places].some((x) => x.toLowerCase().includes(search))) &&
       t.days - 1 >= nightRange[0] && t.days - 1 <= nightRange[1] && t.price >= priceRange[0] && t.price <= priceRange[1] &&
       groups.every((g) => { const values = selection[g.title] ?? []; return !values.length || (g.title === 'Must Include Places' ? values.every((v) => g.get(t).includes(v)) : values.some((v) => g.get(t).includes(v))) })
@@ -316,16 +350,16 @@ export default function App() {
           </div>
         </div>
         <div className="sticky top-0 z-20 grid min-w-0 gap-2 bg-white pb-3 md:flex md:gap-4">
-          <button onClick={() => setPanel(!panel)} aria-expanded={panel} className={`${blue} hidden justify-between md:inline-flex ${panel ? 'md:w-[272px] min-[1440px]:w-[306px]' : 'md:w-[116px] min-[1440px]:w-[148px]'}`}>Filter {count > 0 && <span className="rounded-full bg-white px-1.5 text-xs text-brand">{count}</span>}<span className={panel ? 'rotate-180' : ''}><Icon name="srpchevron-right-double" /></span></button>
+          <button onClick={() => setPanel(!panel)} aria-expanded={panel} aria-controls={panel ? 'desktop-filters' : undefined} className={`${blue} hidden shrink-0 justify-between min-[768px]:inline-flex min-[1440px]:min-h-[52px] ${panel ? 'min-[768px]:w-[272px] min-[1440px]:w-[306px]' : 'min-[768px]:w-[116px] min-[1440px]:w-[148px]'}`}>Filter {count > 0 && <span className="rounded-full bg-white px-1.5 text-xs text-brand">{count}</span>}<span className={panel ? 'rotate-180' : ''}><Icon name="srpchevron-right-double" /></span></button>
           <div className="flex justify-end gap-2 md:hidden"><button className="flex min-h-11 items-center gap-1 rounded-lg border border-line px-3" onClick={() => setSortModal(true)}><Icon name="switch-vertical" size={16} />Sort by</button><button className="flex min-h-11 items-center gap-1 rounded-lg border border-line px-3" onClick={() => setMobilePanel(true)}><Icon name="filter-funnel" />Filter {count || ''}</button></div>
           <div className="flex min-w-0 flex-1 items-stretch gap-4 overflow-x-auto rounded-lg border-b border-line bg-[#f8f9fa] px-3 whitespace-nowrap [scrollbar-width:none]" aria-label="Package categories">
-            {tabs.map((label) => <button key={label} type="button" aria-pressed={tab === label} onClick={() => setTab(label)} className={`min-h-11 shrink-0 border-b-[3px] px-0.5 text-sm font-medium ${tab === label ? 'border-brand text-brand' : 'border-transparent hover:text-brand'}`}>{label} ({baseResults.filter((t) => inTab(t, label)).length})</button>)}
+            {tabs.filter((label) => label === 'All Packages' || label === tab || tours.some((t) => inTab(t, label))).map((label) => <button key={label} type="button" aria-pressed={tab === label} onClick={() => setTab(label)} className={`min-h-11 shrink-0 border-b-[3px] px-0.5 text-sm font-medium ${tab === label ? 'border-brand text-brand' : 'border-transparent hover:text-brand'}`}>{label} ({baseResults.filter((t) => inTab(t, label)).length})</button>)}
           </div>
         </div>
-        {!!count && <div className="mb-3 flex flex-wrap items-center gap-2">{active.map(({ key, label }) => <button key={key + label} onClick={() => setOption(key, label)} className="flex min-h-11 items-center gap-2 rounded-full bg-mist px-3 text-brand" aria-label={`Remove ${label} filter`}>{label}<Icon name="x" size={14} /></button>)}{nightChanged && <button className="min-h-11 rounded-full bg-mist px-3 text-brand" onClick={() => setNightRange(limits.nights)}>{nightRange.join('N – ')}N ×</button>}{priceChanged && <button className="min-h-11 rounded-full bg-mist px-3 text-brand" onClick={() => setPriceRange(limits.price)}>₹ {priceRange.map(rupees).join(' – ₹ ')} ×</button>}<button className="min-h-11 px-2 text-brand underline" onClick={reset}>Clear All</button></div>}
+        {(!!count || searchTerm) && <div className="mb-3 flex flex-wrap items-center gap-2">{searchTerm && <button aria-label="Clear package search" className="flex min-h-11 max-w-full items-center gap-2 rounded-full bg-mist px-3 text-brand" onClick={() => setQuery('')}><span className="truncate">Search: {searchTerm}</span><Icon name="x" size={14} /></button>}{active.map(({ key, label }) => <button key={key + label} onClick={() => setOption(key, label)} className="flex min-h-11 items-center gap-2 rounded-full bg-mist px-3 text-brand" aria-label={`Remove ${label} filter`}>{label}<Icon name="x" size={14} /></button>)}{nightChanged && <button className="min-h-11 rounded-full bg-mist px-3 text-brand" onClick={() => setNightRange(limits.nights)}>{nightRange.join('N – ')}N ×</button>}{priceChanged && <button className="min-h-11 rounded-full bg-mist px-3 text-brand" onClick={() => setPriceRange(limits.price)}>₹ {priceRange.map(rupees).join(' – ₹ ')} ×</button>}<button className="min-h-11 px-2 text-brand underline" onClick={reset}>Clear All</button></div>}
         <div className={`grid min-w-0 gap-4 ${panel ? 'min-[1025px]:grid-cols-[272px_minmax(0,1fr)] min-[1440px]:grid-cols-[306px_minmax(0,1fr)]' : ''}`}>
-          {panel && <aside className="hidden min-w-0 md:block" aria-label="Filter sidebar"><div className="sticky top-14 max-h-[calc(100dvh-70px)] overflow-y-auto">{filters}</div></aside>}
-          <div className={`grid min-w-0 gap-4 min-[1440px]:gap-6 ${list ? 'grid-cols-1' : panel ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 md:grid-cols-2 min-[1025px]:grid-cols-3'}`}>
+          {panel && <aside id="desktop-filters" className="hidden min-w-0 md:block" aria-label="Filter sidebar"><div className="sticky top-16 max-h-[calc(100dvh-80px)] overflow-y-auto">{filters}</div></aside>}
+          <div className={`grid min-w-0 gap-4 min-[1440px]:gap-6 ${list ? 'grid-cols-1' : panel ? 'grid-cols-1 min-[1025px]:grid-cols-2' : 'grid-cols-1 min-[768px]:grid-cols-2 min-[1025px]:grid-cols-3'}`}>
             {visible.map((t, i) => <Fragment key={t.id}>
               <TourCard tour={t} compare={compare} selected={selected.includes(t.id)} toggle={() => toggleCompare(t.id)} show={(name) => setInfo({ tour: t, name })} list={list} />
               {i === 4 && !count && !query && tab === 'All Packages' && <><TripCard /><HelpForm /></>}
