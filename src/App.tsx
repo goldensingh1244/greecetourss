@@ -234,7 +234,11 @@ function HelpForm() {
 
 function TripCard() {
   return <a className="relative isolate min-h-[370px] overflow-hidden rounded-xl bg-linear-to-t from-[#fcebd0] to-[#f1bb37] p-5 text-ink" href="https://customize.thomascook.in/">
-    <Photo name="trip-bg.png" alt="" className="absolute inset-0 -z-20 size-full object-cover" /><Photo name="trip-traveler.webp" alt="" className="absolute right-0 bottom-0 -z-10 h-[calc(100%-108px)] w-[94%] object-contain object-right-bottom" />
+    <svg aria-hidden="true" viewBox="0 0 330 320" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-[68%] w-full text-brand">
+      <path d="M-12 101Q39 68 87 35M-12 270Q75 311 230 253" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="7 6" />
+      <path d="M2 15v2l7-2v5l-2 1.5V23l5-1 5 1v-1.5L15 20v-5l7 2v-2l-7-5V4c0-1.7-1.3-3-3-3s-3 1.3-3 3v6z" fill="currentColor" transform="translate(75 18) rotate(48 18 18) scale(1.55)" />
+    </svg>
+    <Photo name="trip-traveler.webp" alt="" className="absolute right-0 bottom-0 -z-10 h-[calc(100%-110px)] w-full object-contain object-right-bottom" />
     <h2 className="max-w-58 text-xl font-semibold">Build your own trip in just 10 minutes!</h2><span className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3 font-medium">Read More <Icon name="arrow-narrow-up-right" sprite="icons" /></span>
   </a>
 }
