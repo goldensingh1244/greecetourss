@@ -7,7 +7,7 @@ const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-x
 const outline = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-brand/45 bg-white px-4 text-sm font-medium text-brand transition-colors hover:bg-mist hover:border-brand'
 const eyebrow = 'text-sm leading-5 font-semibold tracking-wide text-brand'
 const heading = 'font-heading text-[clamp(1.75rem,3.5vw,2.65rem)] leading-tight font-semibold text-[#172138]'
-const field = 'min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 text-sm text-ink transition-colors hover:border-brand/50'
+const field = 'min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 text-base text-ink transition-colors hover:border-brand/50 sm:text-sm'
 const yellow = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#fee900] px-6 text-sm font-semibold text-[#142037] shadow-[0_5px_18px_#0c224433] transition-[background,box-shadow,transform] hover:bg-[#fff279] hover:shadow-[0_8px_26px_#0c224455] motion-safe:hover:-translate-y-0.5'
 const lift = 'transition-[box-shadow,transform,border-color] duration-300 hover:shadow-[0_12px_30px_-18px_#103b7970] motion-safe:hover:-translate-y-1'
 const photoZoom = 'motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.05] motion-safe:group-focus-visible:scale-[1.05]'
@@ -200,8 +200,8 @@ function SecTitle({ kicker, title, children, action }: { kicker: string; title: 
 function Popup({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { const element = ref.current; element?.showModal(); return () => element?.close() }, [])
-  return <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); close() }} className="fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-24px)] max-w-xl overflow-auto rounded-2xl border border-line bg-white p-4 text-ink shadow-xl backdrop:bg-black/50 sm:p-6">
-    <div className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-2"><h2 className="text-lg font-semibold">{title}</h2><button type="button" className="grid min-h-11 min-w-11 place-items-center rounded-full text-brand hover:bg-mist" aria-label="Close dialog" onClick={close}><TravelIcon name="x" size={20} /></button></div>
+  return <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); close() }} className="fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-24px)] max-w-xl overflow-auto overscroll-contain rounded-2xl border border-line bg-white p-4 text-ink shadow-xl backdrop:bg-black/50 sm:p-6">
+    <div className="mb-4 flex items-center justify-between gap-2 border-b border-line bg-white pb-2 max-sm:sticky max-sm:-top-4 max-sm:z-10 max-sm:pt-1"><h2 className="text-lg font-semibold">{title}</h2><button type="button" className="grid min-h-11 min-w-11 place-items-center rounded-full text-brand hover:bg-mist" aria-label="Close dialog" onClick={close}><TravelIcon name="x" size={20} /></button></div>
     {children}
   </dialog>
 }
@@ -265,7 +265,7 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
       <select className={field} id={`${prefix}-destination`} value={destination} onChange={(e) => { setDestination(e.target.value); setReview(false) }}><option value="">Where to?</option>{places.map(([name]) => <option key={name}>{name}</option>)}</select>
     </label>
     <label htmlFor={`${prefix}-date`} className="grid min-w-0 gap-1.5 font-semibold"><FieldLabel icon="calendar">Travel date</FieldLabel>
-      <input className={`${field} block`} id={`${prefix}-date`} type="date" min={localDate()} value={date} onChange={(e) => { setDate(e.target.value); setReview(false) }} />
+      <input className={`${field} block max-sm:px-2 [&::-webkit-date-and-time-value]:text-left`} id={`${prefix}-date`} type="date" min={localDate()} value={date} onChange={(e) => { setDate(e.target.value); setReview(false) }} />
     </label>
     <label htmlFor={`${prefix}-travellers`} className="grid min-w-0 gap-1.5 font-semibold"><FieldLabel icon="users">Travellers</FieldLabel>
       <select className={field} id={`${prefix}-travellers`} value={travellers} onChange={(e) => { setTravellers(e.target.value); setReview(false) }}>{Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1} {i === 0 ? 'traveller' : 'travellers'}</option>)}</select>
@@ -293,23 +293,23 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
       </div>
     </header>
     <main id="main" ref={mainRef} tabIndex={-1} className="scroll-mt-20 [&_section[id]]:scroll-mt-20">
-      <section className="relative isolate flex min-h-[470px] items-center overflow-hidden bg-[#1b3756] text-white sm:min-h-[490px] lg:min-h-[530px]">
+      <section className="relative isolate flex min-h-[410px] items-center overflow-hidden bg-[#1b3756] text-white sm:min-h-[490px] lg:min-h-[530px]">
         <Picture file="seretis-santorini-wide.webp" mobileFile="seretis-santorini-mobile.webp" alt="Sunset over Santorini’s blue-domed churches and the Aegean caldera" eager className="absolute inset-0 -z-20 size-full object-cover object-[center_52%] motion-safe:animate-travel-drift" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#071a33df_0%,#0b264bb0_40%,#11335618_78%),linear-gradient(0deg,#0c2b53b0_0%,transparent_30%)] sm:bg-[linear-gradient(90deg,#071a33b0_0%,#091d3aab_34%,#0d2c5340_57%,transparent_77%),linear-gradient(0deg,#0b2d55a6_0%,transparent_34%)]" />
-        <div className={`${frame} pt-28 pb-24 sm:pt-28 sm:pb-25 lg:py-28`}>
+        <div className={`${frame} pt-24 pb-13 sm:pt-28 sm:pb-25 lg:py-28`}>
           <p className="flex items-center gap-2 text-sm font-semibold tracking-wide text-white motion-safe:animate-travel-enter"><span aria-hidden="true" className="h-px w-5 bg-[#fee900]" />GREEK TRAVEL SPECIALISTS SINCE 1989</p>
-          <h1 className="mt-3 max-w-[790px] text-balance font-heading text-[clamp(2.45rem,5.1vw,4.5rem)] leading-[1.06] font-semibold tracking-tight motion-safe:animate-travel-enter [animation-delay:90ms] [text-shadow:0_2px_16px_#102a4980]">Discover Greece, Your Way.</h1>
+          <h1 className="mt-3 max-w-[790px] text-balance font-heading text-[clamp(2.15rem,8.75vw,2.65rem)] leading-[1.06] font-semibold tracking-tight motion-safe:animate-travel-enter [animation-delay:90ms] [text-shadow:0_2px_16px_#102a4980] sm:text-[clamp(2.45rem,5.1vw,4.5rem)]">Discover Greece, Your Way.</h1>
           <p className="mt-4 max-w-[510px] text-base leading-7 text-white motion-safe:animate-travel-enter [animation-delay:170ms]">Explore extraordinary islands, ancient wonders and unforgettable journeys with Greece travel experts since 1989.</p>
-          <div className="mt-6 flex flex-wrap gap-3 motion-safe:animate-travel-enter [animation-delay:250ms]"><a href="#destinations" className={yellow}>Explore Greece <Arrow /></a><a href="/tours" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/80 bg-[#112e55]/60 px-5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-brand">Browse Tours</a></div>
+          <div className="mt-5 flex flex-wrap gap-2 motion-safe:animate-travel-enter [animation-delay:250ms] sm:mt-6 sm:gap-3"><a href="#destinations" className={`${yellow} max-sm:px-4`}>Explore Greece <Arrow /></a><a href="/tours" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/80 bg-[#112e55]/60 px-4 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-brand sm:px-5">Browse Tours</a></div>
+          <span className="mt-4 flex w-fit items-center gap-2 rounded-full border border-white/45 bg-[#103361]/85 px-3 py-1.5 text-sm font-medium text-white shadow-sm motion-safe:animate-travel-enter [animation-delay:340ms] sm:absolute sm:right-8 sm:bottom-[62px] sm:mt-0"><TravelIcon name="pin" size={16} className="text-[#fee900]" />Oia, Santorini</span>
         </div>
-        <span className="absolute right-4 bottom-[50px] flex items-center gap-2 rounded-full border border-white/45 bg-[#103361]/85 px-3 py-1.5 text-sm font-medium text-white shadow-sm motion-safe:animate-travel-enter [animation-delay:340ms] sm:right-8 sm:bottom-[62px]"><TravelIcon name="pin" size={16} className="text-[#fee900]" />Oia, Santorini</span>
       </section>
       <div className="relative z-10 -mt-8 bg-linear-to-b from-transparent from-8% to-mist to-64% sm:-mt-11">
       <div className={frame}>
         <section aria-labelledby="finder-title" className="rounded-2xl border border-white bg-white p-4 shadow-[0_12px_35px_-9px_#13366738] sm:px-6 sm:py-5">
           <h2 id="finder-title" className="mb-3 text-xl font-semibold text-[#172138] sm:text-[22px]">Find your Greek escape</h2>
-          <form className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-4" onSubmit={(e) => { e.preventDefault(); findTours() }}>
-            {choiceFields('finder')}<button className={`${button} sm:col-span-2 lg:col-span-1 lg:min-w-[145px]`}><TravelIcon name="search" size={17} />Find Tours</button>
+          <form className="grid items-end gap-3 min-[380px]:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-4" onSubmit={(e) => { e.preventDefault(); findTours() }}>
+            {choiceFields('finder')}<button className={`${button} min-[380px]:col-span-2 lg:col-span-1 lg:min-w-[145px]`}><TravelIcon name="search" size={17} />Find Tours</button>
           </form>
         </section>
         <ul className="mt-3 grid grid-cols-2 gap-3 border-b border-[#d9e5f4] py-4 text-sm font-medium sm:grid-cols-4 sm:divide-x sm:divide-[#d9e5f4]">{trustItems.map(([label, icon]) => <li className="flex min-w-0 items-center justify-center gap-2 text-center" key={label}><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e5effc] text-brand sm:size-8"><TravelIcon name={icon} size={16} /></span><span>{label}</span></li>)}</ul>

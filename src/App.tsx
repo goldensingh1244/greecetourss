@@ -3,9 +3,9 @@ import Home from './Home'
 import { site, mobile, office, email, whatsapp, address, maps, feedback, bank, livepay, destinations, tours, money, reviews, guide, steps, type Tour } from './greece'
 
 const asset = '/europe/'
-const shell = 'mx-auto w-full max-w-[1320px] px-3 min-[1200px]:max-[1438px]:max-w-[1140px]'
+const shell = 'mx-auto w-full max-w-[1320px] px-4 md:px-3 min-[1200px]:max-[1438px]:max-w-[1140px]'
 const blue = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-4 font-medium text-white transition-colors hover:bg-[#fee900] hover:text-ink'
-const input = 'min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 text-sm text-ink placeholder:text-[#565e73]'
+const input = 'min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-[#565e73] md:text-sm'
 const nav = [
   { label: 'Home', icon: 'holidays-01', href: '/#home' },
   { label: 'Popular Destinations', icon: 'hotel-01', href: '/#destinations' },
@@ -78,7 +78,7 @@ function Header() {
         </div>
       </div>
     </header>
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edeef1] bg-white px-3 min-[1025px]:hidden"><a href="/#home" className="flex min-h-12 items-center"><Photo name="greece-logo.webp" alt="GreeceTours.com" className="w-36" /></a><details className="relative z-30"><summary className="flex min-h-11 cursor-pointer items-center gap-2 font-medium">Menu <Chevron direction="down" size={16} /></summary><nav aria-label="Mobile navigation" className="absolute right-0 top-full w-56 rounded-lg border border-line bg-white p-2 shadow-lg">{nav.map(({ label, href }) => <a className="flex min-h-11 items-center rounded px-2 hover:bg-mist" key={label} href={href} onClick={(e) => e.currentTarget.closest('details')?.removeAttribute('open')}>{label}</a>)}</nav></details></div>
+    <header className="flex items-center justify-between gap-2 border-b border-[#edeef1] bg-white px-4 py-1 min-[1025px]:hidden"><a href="/#home" className="flex min-h-12 items-center"><Photo name="greece-logo.webp" alt="GreeceTours.com" className="w-36" /></a><details className="group relative z-30" onKeyDown={(e) => { if (e.key === 'Escape' && e.currentTarget.open) { e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus() } }}><summary className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-mist px-3 font-semibold text-brand">Menu <span className="group-open:rotate-180"><Chevron direction="down" size={16} /></span></summary><nav aria-label="Mobile navigation" className="absolute top-full right-0 mt-2 max-h-[calc(100dvh-76px)] w-56 overflow-y-auto overscroll-contain rounded-xl border border-line bg-white p-2 shadow-lg">{nav.map(({ label, href }) => <a className="flex min-h-11 items-center rounded px-3 hover:bg-mist" key={label} href={href} onClick={(e) => { const menu = e.currentTarget.closest('details'); if (menu) { menu.open = false; menu.querySelector('summary')?.focus({ preventScroll: true }) } }}>{label}</a>)}</nav></details></header>
   </>
 }
 
@@ -86,14 +86,14 @@ function Hero({ onSearch }: { onSearch: (value: string) => void }) {
   const [value, setValue] = useState('')
   const [open, setOpen] = useState(false)
   const options = [...new Set(tours.flatMap((t) => t.places))].filter((x) => !value || x.toLowerCase().includes(value.toLowerCase()))
-  return <section className="relative isolate h-[178px] bg-[#35475b] min-[768px]:mt-2 min-[768px]:h-[270px] min-[1440px]:h-[350px]">
+  return <section className={`relative isolate bg-[#35475b] px-4 py-8 md:mt-2 md:h-[270px] md:p-0 min-[1440px]:h-[350px] ${open ? 'z-20' : ''}`}>
     <Photo name="greece-feature-0.webp" alt="" eager className="absolute inset-0 -z-20 size-full object-cover object-center" />
     <div className="absolute inset-0 -z-10 bg-black/60" />
-    <h1 className="absolute top-[35%] w-full -translate-y-1/2 px-3 text-center font-heading text-[20px] leading-tight font-semibold text-white min-[768px]:top-[40%] min-[768px]:text-[38px] min-[1440px]:text-[56px]">Greece Tours &amp; Island Hopping Packages</h1>
-    <div className="absolute top-[75%] left-1/2 z-10 w-[270px] -translate-x-1/2 -translate-y-1/2 min-[768px]:top-[69%] min-[768px]:w-[499px] min-[1440px]:w-[599px]" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }} onKeyDown={(e) => { if (e.key === 'Escape') { e.currentTarget.querySelector('input')?.focus(); setOpen(false) } }}>
+    <h1 className="w-full text-center font-heading text-[clamp(1.65rem,6vw,2.35rem)] leading-tight font-semibold text-balance text-white md:absolute md:top-[40%] md:-translate-y-1/2 md:px-3 md:text-[38px] min-[1440px]:text-[56px]">Greece Tours &amp; Island Hopping Packages</h1>
+    <div className="relative z-10 mx-auto mt-5 w-full max-w-[440px] md:absolute md:top-[69%] md:left-1/2 md:mt-0 md:w-[499px] md:max-w-none md:-translate-x-1/2 md:-translate-y-1/2 min-[1440px]:w-[599px]" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }} onKeyDown={(e) => { if (e.key === 'Escape') { e.currentTarget.querySelector('input')?.focus(); setOpen(false) } }}>
       <form role="search" onSubmit={(e) => { e.preventDefault(); onSearch(value); setOpen(false) }} className="relative">
-        <input aria-label="Search destinations or packages" value={value} onChange={(e) => { setValue(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} placeholder="Search “Santorini”" className="h-11 w-full rounded-full bg-white pr-14 pl-11 text-ink shadow min-[768px]:h-[52px] min-[768px]:pl-5 min-[1440px]:h-[66px] min-[1440px]:text-lg" />
-        <button aria-label="Search" className="absolute inset-y-0 left-0 my-auto flex size-11 items-center justify-center rounded-full min-[768px]:right-1 min-[768px]:left-auto min-[768px]:bg-brand min-[768px]:text-white min-[1440px]:size-14"><Icon name="search" size={21} /></button>
+        <input type="search" enterKeyHint="search" aria-label="Search destinations or packages" value={value} onChange={(e) => { setValue(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} placeholder="Search “Santorini”" className="h-[52px] w-full rounded-full bg-white pr-14 pl-5 text-base text-ink shadow md:text-sm min-[1440px]:h-[66px] min-[1440px]:text-lg" />
+        <button aria-label="Search" className="absolute inset-y-0 right-1 my-auto flex size-11 items-center justify-center rounded-full bg-brand text-white min-[1440px]:size-14"><Icon name="search" size={21} /></button>
       </form>
       {open && <div className="absolute top-full mt-2 max-h-[300px] w-full overflow-y-auto rounded-xl border border-line bg-white p-3 shadow-lg">
         <div className="flex items-center justify-between"><strong>{value ? 'Destinations' : 'Popular Destinations in Greece'}</strong><button aria-label="Close suggestions" onClick={() => setOpen(false)} className="grid size-11 place-items-center"><Icon name="x" /></button></div>
@@ -103,10 +103,10 @@ function Hero({ onSearch }: { onSearch: (value: string) => void }) {
   </section>
 }
 
-function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
+function Modal({ title, children, close, sheet = false }: { title: string; children: ReactNode; close: () => void; sheet?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { const dialog = ref.current; dialog?.showModal(); return () => dialog?.close() }, [])
-  return <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); close() }} onClick={(e) => { if (e.target === e.currentTarget) close() }} className="fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-24px)] max-w-[960px] overflow-auto rounded-2xl border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-black/50">
+  return <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); close() }} onClick={(e) => { if (e.target === e.currentTarget) close() }} className={`fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-24px)] max-w-[960px] overflow-auto overscroll-contain rounded-2xl border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-black/50 ${sheet ? 'max-md:top-auto max-md:m-0 max-md:w-full max-md:max-w-none max-md:rounded-b-none max-md:border-b-0 max-md:pb-[env(safe-area-inset-bottom)]' : ''}`}>
     <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-white px-4 py-2"><h2 className="text-lg font-semibold">{title}</h2><button className="grid size-11 place-items-center rounded-full hover:bg-mist" aria-label="Close dialog" onClick={close}><Icon name="x" size={22} /></button></div>
     <div className="p-4">{children}</div>
   </dialog>
@@ -142,7 +142,7 @@ function TourCard({ tour, compare, selected, toggle, list }: { tour: Tour; compa
     <div className={`relative h-48 shrink-0 touch-pan-y overflow-hidden rounded-lg bg-[#dce9f5] ${list ? 'lg:h-[230px] lg:w-[33%] lg:max-w-[360px]' : 'w-full'}`} onTouchStart={(e) => { touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }} onTouchEnd={(e) => { if (!touchStart.current) return; const dx = e.changedTouches[0].clientX - touchStart.current.x; const dy = e.changedTouches[0].clientY - touchStart.current.y; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1); touchStart.current = null }}>
       <Photo name={tour.pictures[image]} alt={`Destination scenery for ${tour.name}`} className="size-full object-cover" eager={tour.id < 3} />
       <span className="absolute top-3 left-0 flex min-h-8 items-center rounded-r-full bg-[#ff7900] px-2.5 text-xs font-semibold text-ink">{tour.id < 5 ? 'Featured Tour' : 'Explore Greece'}</span>
-      <button type="button" aria-label={wish ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={wish} onClick={() => setWish(!wish)} className={`absolute top-1 right-1 grid size-11 place-items-center rounded-full bg-black/60 text-white ${wish ? '' : 'opacity-0 focus:opacity-100 group-hover:opacity-100'}`}><span className="text-[22px]" aria-hidden="true">{wish ? '♥' : '♡'}</span></button>
+      <button type="button" aria-label={wish ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={wish} onClick={() => setWish(!wish)} className={`absolute top-1 right-1 grid size-11 place-items-center rounded-full bg-black/60 text-white ${wish ? '' : '[@media(hover:hover)_and_(pointer:fine)]:opacity-0 focus:opacity-100 group-hover:opacity-100'}`}><span className="text-[22px]" aria-hidden="true">{wish ? '♥' : '♡'}</span></button>
       {tour.pictures.length > 1 && <button type="button" aria-label="Previous photo" onClick={() => move(-1)} className="absolute top-1/2 left-0 grid size-12 -translate-y-1/2 place-items-center rounded-full"><span className={`grid size-7 place-items-center rounded-full bg-white shadow ${image === 0 ? 'text-[#858585]' : 'text-black'}`}><Chevron direction="left" size={18} /></span></button>}
       {tour.pictures.length > 1 && <button type="button" aria-label="Next photo" onClick={() => move(1)} className="absolute top-1/2 right-0 grid size-12 -translate-y-1/2 place-items-center rounded-full"><span className="grid size-7 place-items-center rounded-full bg-white text-black shadow"><Chevron direction="right" size={18} /></span></button>}
       <label className={`absolute right-2 bottom-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-3 text-sm transition-opacity ${compare || selected ? 'opacity-100' : 'md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100'}`}><input type="checkbox" aria-label={`Add ${tour.name} to Compare`} checked={selected} onChange={toggle} /> Add to Compare</label>
@@ -152,12 +152,12 @@ function TourCard({ tour, compare, selected, toggle, list }: { tour: Tour; compa
         <span className={badge}>{tour.duration}</span>{tour.types.slice(0, 2).map((type) => <span key={type} className={badge}>{type}</span>)}
 
       </div>
-      <h3 className="mt-4 min-h-10 text-sm leading-5 font-semibold"><a href={tourDetailsHref(tour)} className="hover:text-brand hover:underline">{tour.name.replace(' - ', ' – ')}</a></h3>
-      <p className="mt-2 min-h-14 text-sm leading-[26px] font-medium text-[#565e73]" title={tour.route.join(' • ')}>{tour.route.slice(0, 7).map((stop, i) => <span className="inline-block" key={stop}>{stop}{i < Math.min(tour.route.length, 7) - 1 && <span className="mx-1.5 text-[#aab1c2]" aria-hidden="true">•</span>}</span>)}{tour.route.length > 7 && <span className="ml-1.5 font-semibold text-brand">+{tour.route.length - 7}</span>}</p>
+      <h3 className="mt-2 text-base leading-snug font-semibold md:mt-4 md:min-h-10 md:text-sm md:leading-5"><a href={tourDetailsHref(tour)} className="hover:text-brand hover:underline">{tour.name.replace(' - ', ' – ')}</a></h3>
+      <p className="mt-2 text-sm leading-[26px] font-medium text-[#565e73] md:min-h-14" title={tour.route.join(' • ')}>{tour.route.slice(0, 7).map((stop, i) => <span className="inline-block" key={stop}>{stop}{i < Math.min(tour.route.length, 7) - 1 && <span className="mx-1.5 text-[#aab1c2]" aria-hidden="true">•</span>}</span>)}{tour.route.length > 7 && <span className="ml-1.5 font-semibold text-brand">+{tour.route.length - 7}</span>}</p>
       <p className="mb-4 text-sm leading-6 text-[#464c5e]">{tour.description}</p>
       <div className="mt-auto flex min-w-0 flex-wrap items-end justify-between gap-x-1 gap-y-1 border-t border-dashed border-line pt-[6px] pb-1">
         <div className="mt-1 flex items-baseline gap-1"><span className="text-[#565e73]">From</span><strong className="text-lg">{money(tour.price)}</strong></div>
-        <a className="ml-auto inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-[#fee900] hover:text-ink" href={tourDetailsHref(tour)}>View Tour Details</a>
+        <a className="ml-auto inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-[#fee900] hover:text-ink min-[380px]:w-auto" href={tourDetailsHref(tour)}>View Tour Details</a>
       </div>
     </div>
   </article>
@@ -183,7 +183,7 @@ export default function App() {
   const path = location.pathname.replace(/\/$/, '')
   const tour = tours.find((t) => path === tourDetailsHref(t))
   const [preferences, setPreferences] = useState(false)
-  return <>{path ? <><div id="home"><Header />{tour ? <TourDetail tour={tour} /> : <GreeceListing />}</div><Footer openCookies={() => setPreferences(true)} /></> : <Home openCookies={() => setPreferences(true)} />}<CookieConsent preferences={preferences} setPreferences={setPreferences} /></>
+  return <>{path ? <div className={tour ? 'max-md:pb-[calc(72px+env(safe-area-inset-bottom))]' : undefined}><div id="home"><Header />{tour ? <TourDetail tour={tour} /> : <GreeceListing />}</div><Footer openCookies={() => setPreferences(true)} /></div> : <Home openCookies={() => setPreferences(true)} />}<CookieConsent preferences={preferences} setPreferences={setPreferences} /></>
 }
 
 function ContactLinks() {
@@ -227,7 +227,7 @@ function CookieConsent({ preferences, setPreferences }: { preferences: boolean; 
     setPreferences(false)
   }
   return <>
-    {!choice && <section aria-label="Cookie consent" className="fixed inset-x-3 bottom-3 z-40 max-w-[560px] rounded-xl border border-line bg-white p-4 shadow-lg sm:right-auto sm:left-4">
+    {!choice && <section aria-label="Cookie consent" className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 max-h-[75dvh] max-w-[560px] overflow-y-auto rounded-xl border border-line bg-white p-4 shadow-lg sm:right-auto sm:left-4">
       <h2 className="font-semibold">Cookie preferences</h2><p className="mt-1 text-[#464c5e]">Choose whether to allow optional analytics. This preview does not load analytics and remembers your choice for this tab.</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button className={blue} onClick={() => choose('accept')}>Accept</button>
@@ -314,7 +314,7 @@ function TourDetail({ tour }: { tour: Tour }) {
           <a className="mt-3 inline-flex min-h-11 items-center font-medium text-brand hover:underline" href={tour.url}>Full itinerary and inclusions on GreeceTours.com <Chevron direction="right" size={15} /></a>
         </div>
       </section>
-      <aside className="rounded-xl border border-line p-4 shadow-sm"><p>From <strong className="text-2xl">{money(tour.price)}</strong></p><p className="my-3 leading-6">No payment is required until hotel availability and final pricing are confirmed.</p><a className={`${blue} w-full`} href={tour.url}>Check Availability</a><a className="mt-2 flex min-h-11 items-center justify-center font-medium text-brand hover:underline" href={whatsapp}>Ask on WhatsApp</a></aside>
+      <aside aria-label="Booking information" className="rounded-xl border border-line p-4 shadow-sm"><div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-line bg-white px-4 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_#0001] md:static md:block md:border-0 md:p-0 md:shadow-none"><p className="text-sm leading-tight md:text-base">From <strong className="block whitespace-nowrap text-lg md:inline md:text-2xl">{money(tour.price)}</strong></p><a className={`${blue} px-3 md:hidden`} href={tour.url}>Check Availability</a></div><p className="mb-3 leading-6 md:my-3">No payment is required until hotel availability and final pricing are confirmed.</p><a className={`${blue} hidden w-full md:inline-flex`} href={tour.url}>Check Availability</a><a className="mt-2 flex min-h-11 items-center justify-center font-medium text-brand hover:underline" href={whatsapp}>Ask on WhatsApp</a></aside>
     </div>
     {gallery !== null && <Modal title="Tour Gallery" close={() => setGallery(null)}><Photo name={tour.pictures[gallery]} alt={`Tour photo ${gallery + 1}`} className="max-h-[62vh] w-full rounded-lg bg-mist object-contain" eager />{tour.pictures.length > 1 && <div className="mt-2 flex items-center justify-between"><button className="grid size-11 place-items-center" aria-label="Previous photo" onClick={() => setGallery((gallery - 1 + tour.pictures.length) % tour.pictures.length)}><Chevron direction="left" /></button><p role="status">{gallery + 1} / {tour.pictures.length}</p><button className="grid size-11 place-items-center" aria-label="Next photo" onClick={() => setGallery((gallery + 1) % tour.pictures.length)}><Chevron direction="right" /></button></div>}</Modal>}
   </main>
@@ -378,11 +378,11 @@ function GreeceListing() {
     else if (selected.length < 3) { setSelected([...selected, id]); setNotice('') }
     else setNotice('You can compare up to 3 packages.')
   }
-  const filters = <div className="rounded-b-lg border border-line bg-mist">
+  const filters = (onApply: () => void) => <div className="rounded-b-lg border border-line bg-mist">
     <div className="flex items-center justify-between gap-2 border-b border-line px-4"><h3 className="font-semibold">Filters</h3><button className="min-h-11 font-medium text-brand hover:underline" onClick={reset}>Clear All</button></div>
     <div className="p-4"><input className={input} aria-label="Search packages" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} /></div>
     {groups.map((group) => <FilterOptions key={group.title} group={group} selected={selection[group.title] ?? []} onToggle={setOption} candidates={tours.filter((t) => inTab(t, tab) && matches(t, group.title))} />)}
-    <div className="p-4"><button className={`${blue} w-full`} onClick={() => { setMobilePanel(false); listingRef.current?.scrollIntoView({ block: 'start' }) }}>Apply</button></div>
+    <div className="p-4 max-md:sticky max-md:bottom-0 max-md:border-t max-md:border-line max-md:bg-white"><button className={`${blue} w-full`} onClick={onApply}>{mobilePanel ? `Show ${visible.length} ${visible.length === 1 ? 'tour' : 'tours'}` : 'Apply'}</button></div>
   </div>
   return <>
     <main>
@@ -390,18 +390,18 @@ function GreeceListing() {
       <section id="packages" ref={listingRef} className={`${shell} pb-6`} aria-label="Greece tour packages">
         {(trip.get('date') || trip.get('travellers')) && <p className="mb-2 rounded-lg bg-mist p-3 text-[#464c5e]">Trip preferences: {[trip.get('date'), trip.get('travellers') && `${trip.get('travellers')} traveller(s)`].filter(Boolean).join(' · ')}. Dates and party size are not checked against live availability.</p>}
         <nav aria-label="Breadcrumb" className="flex min-h-[54px] items-center gap-2 text-sm font-medium text-brand"><a className="flex min-h-11 items-center" href="/#home">Home</a><Chevron direction="right" size={12} /><span aria-current="page" className="text-[#565e73]">Greece Tour Packages</span></nav>
-        <div className="mt-[5px] mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <div className="flex flex-wrap items-center gap-4"><h2 className="text-[15px] font-bold" aria-live="polite">{visible.length} Greece {visible.length === 1 ? 'Tour' : 'Tours'}</h2><span className="flex h-11 items-center rounded-lg border border-[#edeef1] px-2.5 text-sm font-medium text-[#565e73]">Local experts since 1989</span></div>
+        <div className="mt-[5px] mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 md:mb-6">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-4"><h2 className="text-base font-bold md:text-[15px]" aria-live="polite">{visible.length} Greece {visible.length === 1 ? 'Tour' : 'Tours'}</h2><span className="text-sm font-medium text-[#565e73] md:flex md:h-11 md:items-center md:rounded-lg md:border md:border-[#edeef1] md:px-2.5">Local experts since 1989</span></div>
           <div className="hidden items-center gap-3 md:flex"><label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold"><input className="size-5" type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} /> Compare</label><span className="h-6 border-l border-line" /><span className="grid size-9 place-items-center rounded-md bg-brand brightness-100 [&_svg]:brightness-0 [&_svg]:invert"><Icon name="switch-vertical" size={16} /></span><label className="flex items-center gap-1 whitespace-nowrap font-semibold">Sort by: <span className="relative flex items-center"><select aria-label="Sort by" className="min-h-11 max-w-[175px] appearance-none bg-white pr-6 font-medium" value={sort} onChange={(e) => setSort(+e.target.value)}>{sortOptions.map((label, i) => <option key={label} value={i}>{label}</option>)}</select><span className="pointer-events-none absolute right-0"><Chevron direction="down" size={15} /></span></span></label><span className="h-6 border-l border-line" />
             <div className="flex gap-1">{[['grid', 'Grid view', false], ['list', 'List view', true]].map(([icon, label, mode]) => <button key={String(icon)} aria-label={String(label)} aria-pressed={list === mode} onClick={() => setList(Boolean(mode))} className="grid size-9 place-items-center rounded-md text-[#565e73] hover:bg-mist aria-pressed:bg-brand aria-pressed:[&_svg]:brightness-0 aria-pressed:[&_svg]:invert"><Icon name={String(icon)} size={16} /></button>)}</div>
           </div>
         </div>
-        <div className="sticky top-0 z-20 mb-6 grid min-w-0 gap-2 bg-white md:flex md:gap-4">
+        <div className="sticky top-0 z-10 mb-6 grid min-w-0 gap-2 bg-white md:flex md:gap-4">
           <button onClick={() => setPanel(!panel)} aria-expanded={panel} aria-controls={panel ? 'desktop-filters' : undefined} className={`${blue} hidden min-h-[52px] shrink-0 justify-between text-lg font-semibold min-[768px]:inline-flex ${panel ? 'min-[768px]:w-[272px] min-[1440px]:w-[306px]' : 'w-[107px]'}`}>Filter {count > 0 && <span className="rounded-full bg-white px-1.5 text-xs text-brand">{count}</span>}<span className={panel ? 'rotate-180' : ''}><Icon name="srpchevron-right-double" /></span></button>
-          <div className="flex justify-end gap-2 md:hidden"><button className="flex min-h-11 items-center gap-1 rounded-lg border border-line px-3" onClick={() => setSortModal(true)}><Icon name="switch-vertical" size={16} />Sort by</button><button className="flex min-h-11 items-center gap-1 rounded-lg border border-line px-3" onClick={() => setMobilePanel(true)}><Icon name="filter-funnel" />Filter {count || ''}</button></div>
+          <div className="grid grid-cols-2 gap-2 pt-2 md:hidden"><button aria-haspopup="dialog" className={`${blue} gap-1.5`} onClick={() => setMobilePanel(true)}><Icon name="filter-funnel" />Filters {count > 0 && <span className="rounded-full bg-white px-1.5 text-xs text-brand">{count}</span>}</button><button aria-haspopup="dialog" className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line px-3 font-semibold text-brand" onClick={() => setSortModal(true)}><Icon name="switch-vertical" size={16} />Sort by</button></div>
           <div className="flex min-w-0 flex-1 items-stretch rounded-lg border-b border-line bg-[#f6f7f9]">
             <button aria-label="Scroll categories left" className="hidden w-11 shrink-0 place-items-center text-[#aab1c2] hover:text-brand md:grid" onClick={() => scrollCategories(-1)}><Chevron direction="left" size={15} /></button>
-            <div ref={categoriesRef} className="flex min-w-0 flex-1 items-stretch gap-3.5 overflow-x-auto px-2 whitespace-nowrap [scrollbar-width:none] md:px-0" aria-label="Package categories">
+            <div ref={categoriesRef} className="flex min-w-0 flex-1 items-stretch gap-3.5 overflow-x-auto overscroll-x-contain px-2 whitespace-nowrap md:px-0 md:[scrollbar-width:none]" aria-label="Package categories">
               {tabs.map((label) => <button key={label} type="button" aria-pressed={tab === label} onClick={() => setTab(label)} className={`min-h-11 shrink-0 border-b-[3px] px-0.5 text-sm font-semibold ${tab === label ? 'border-brand text-brand' : 'border-transparent hover:text-brand'}`}>{label} ({baseResults.filter((t) => inTab(t, label)).length})</button>)}
             </div>
             <button aria-label="Scroll categories right" className="hidden w-11 shrink-0 place-items-center text-[#aab1c2] hover:text-brand md:grid" onClick={() => scrollCategories(1)}><Chevron direction="right" size={15} /></button>
@@ -409,7 +409,7 @@ function GreeceListing() {
         </div>
         {(!!count || searchTerm) && <div className="mb-3 flex flex-wrap items-center gap-2">{searchTerm && <button aria-label="Clear package search" className="flex min-h-11 max-w-full items-center gap-2 rounded-full bg-mist px-3 text-brand" onClick={() => setQuery('')}><span className="truncate">Search: {searchTerm}</span><Icon name="x" size={14} /></button>}{active.map(({ key, label }) => <button key={key + label} onClick={() => setOption(key, label)} className="flex min-h-11 items-center gap-2 rounded-full bg-mist px-3 text-brand" aria-label={`Remove ${label} filter`}>{label}<Icon name="x" size={14} /></button>)}<button className="min-h-11 px-2 text-brand underline" onClick={reset}>Clear All</button></div>}
         <div className={`grid min-w-0 gap-4 ${panel ? 'min-[1025px]:grid-cols-[272px_minmax(0,1fr)] min-[1440px]:grid-cols-[306px_minmax(0,1fr)]' : ''}`}>
-          {panel && <aside id="desktop-filters" className="hidden min-w-0 md:block" aria-label="Filter sidebar"><div className="sticky top-16 max-h-[calc(100dvh-80px)] overflow-y-auto">{filters}</div></aside>}
+          {panel && <aside id="desktop-filters" className="hidden min-w-0 md:block" aria-label="Filter sidebar"><div className="sticky top-16 max-h-[calc(100dvh-80px)] overflow-y-auto">{filters(() => listingRef.current?.scrollIntoView({ block: 'start' }))}</div></aside>}
           <div className={`grid min-w-0 gap-4 min-[1025px]:gap-6 ${list ? 'grid-cols-1' : panel ? 'grid-cols-1 min-[1025px]:grid-cols-2' : 'grid-cols-1 min-[768px]:grid-cols-2 min-[1025px]:grid-cols-3'}`}>
             {visible.map((t, i) => <Fragment key={t.id}>
               <TourCard tour={t} compare={compare} selected={selected.includes(t.id)} toggle={() => toggleCompare(t.id)} list={list} />
@@ -426,15 +426,15 @@ function GreeceListing() {
       <a aria-label="Chat on WhatsApp" href={whatsapp} className="grid size-[58px] place-items-center rounded-full border border-[#b3b9c6] bg-white text-brand shadow"><Icon name="phone" size={25} /></a>
       <button aria-label="Travel help" onClick={() => setSupport('Travel help')} className="mt-2 grid size-[58px] place-items-center rounded-full border border-[#b3b9c6] bg-[#f4f9fc] shadow"><Photo name="assistant.webp" alt="" className="w-8 object-contain" /></button>
     </div>}
-    {!!selected.length && <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white shadow-[0_-4px_20px_#0002]"><div className={`${shell} flex flex-wrap items-center gap-2 py-2`}>
+    {!!selected.length && <div className="fixed inset-x-0 bottom-0 z-30 max-h-[40dvh] overflow-y-auto border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_#0002]"><div className={`${shell} flex flex-wrap items-center gap-2 py-2`}>
       {compareTours.map((t) => <div key={t.id} className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-line p-1"><Photo name={t.pictures[0]} alt="" className="hidden h-10 w-16 rounded object-cover sm:block" /><span className="min-w-0 flex-1 truncate">{t.name}</span><button aria-label={`Remove ${t.name} from comparison`} onClick={() => toggleCompare(t.id)} className="grid size-11 shrink-0 place-items-center"><Icon name="x" size={16} /></button></div>)}
       <button className="min-h-11 px-2 text-brand" onClick={() => { setSelected([]); setNotice('') }}>Clear All</button>
       <button className={blue} onClick={() => selected.length >= 2 ? setComparison(true) : setNotice('Select at least 2 packages to compare.')}>Compare</button>
       {notice && <p role="status" className="w-full text-brand">{notice}</p>}
     </div></div>}
-    {mobilePanel && <Modal title="Filter" close={() => setMobilePanel(false)}>{filters}</Modal>}
+    {mobilePanel && <Modal title="Filter tours" close={() => setMobilePanel(false)} sheet>{filters(() => { setMobilePanel(false); listingRef.current?.scrollIntoView({ block: 'start' }) })}</Modal>}
     {support && <Modal title={support} close={() => setSupport('')}><p className="mb-4">Speak directly with our Athens-based travel team.</p><ContactLinks /></Modal>}
-    {sortModal && <Modal title="Sort by" close={() => setSortModal(false)}>{sortOptions.map((label, i) => <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2"><input type="radio" name="sort" checked={sort === i} onChange={() => { setSort(i); setSortModal(false) }} />{label}</label>)}</Modal>}
+    {sortModal && <Modal title="Sort by" close={() => setSortModal(false)} sheet>{sortOptions.map((label, i) => <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2"><input type="radio" name="sort" checked={sort === i} onChange={() => { setSort(i); setSortModal(false) }} />{label}</label>)}</Modal>}
     {comparison && <Modal title="Compare Packages" close={() => setComparison(false)}><div className={`grid gap-4 ${compareTours.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>{compareTours.map((t) => <div key={t.id} className="min-w-0 space-y-2 break-words"><Photo name={t.pictures[0]} alt="" className="aspect-video w-full rounded object-cover" /><h3 className="font-semibold">{t.name}</h3><p>{t.duration}</p><p>From {money(t.price)}</p><p>{t.places.join(', ')}</p><a className={blue} href={tourDetailsHref(t)}>View Tour Details</a></div>)}</div></Modal>}
 
   </>
