@@ -49,6 +49,10 @@ const tours = reference.tours.map((p, id) => ({
   months: months.filter((m) => /Apr|May|Jun|Jul|Aug|Sep/.test(m)),
 }))
 type Tour = typeof tours[number]
+const europeDetailPath = '/holidays/international-tour-packages/europe-tour-packages/europe-for-all-summer-2027'
+const europeDetailHref = `${europeDetailPath}?pkgId=PKG015619&packageClassId=0&destination=PKG015619_europe__1&destTag=Belgium&isNewPdp=true`
+const officialEuropeHref = site + europeDetailHref
+const tourDetailsHref = (tour: Tour) => tour.id === 0 ? europeDetailHref : tour.url
 type Selections = Record<string, string[]>
 type Bounds = [number, number]
 const limits: { nights: Bounds; price: Bounds } = { nights: [6, 14], price: [185600, 400500] }
@@ -209,12 +213,12 @@ function TourCard({ tour, compare, selected, toggle, show, list }: { tour: Tour;
         <span className={badge}>{tour.days - 1}N/{tour.days}D</span><span className={badge}>{tour.kind}</span><span className={badge}>{tour.tier}</span>
         <span className="ml-auto flex items-center gap-1 text-sm"><Icon name="star" sprite="tags" size={14} /><b>{tour.rating.toFixed(1)}</b><span className="text-[#565e73]">({tour.reviews})</span></span>
       </div>
-      <h3 className="mt-4 min-h-10 text-sm leading-5 font-semibold"><a href={tour.url} className="hover:text-brand hover:underline">{tour.name.replace(' - ', ' – ')}</a></h3>
+      <h3 className="mt-4 min-h-10 text-sm leading-5 font-semibold"><a href={tourDetailsHref(tour)} className="hover:text-brand hover:underline">{tour.name.replace(' - ', ' – ')}</a></h3>
       <p className="mt-2 min-h-14 text-sm leading-[26px] font-medium text-[#565e73]" title={tour.route.join(' • ')}>{tour.route.slice(0, 7).map((stop, i) => <span className="inline-block" key={stop}>{stop}{i < Math.min(tour.route.length, 7) - 1 && <span className="mx-1.5 text-[#aab1c2]" aria-hidden="true">•</span>}</span>)}{tour.route.length > 7 && <span className="ml-1.5 font-semibold text-brand">+{tour.route.length - 7}</span>}</p>
       <div className="mt-2 grid grid-cols-6 items-start gap-y-2 pb-4 min-[1440px]:gap-x-2">{inclusions.map(([label, icon]) => <button type="button" key={label} aria-label={label} onClick={() => show(label)} className="flex min-h-[52px] min-w-0 flex-col items-center justify-start gap-0.5 rounded text-center text-[10px] leading-[11px] font-medium text-[#464c5e] hover:bg-mist hover:text-brand"><Icon name={icon} sprite="icons" size={27} /><span className={label === 'Tour Manager' ? 'max-w-11' : ''}>{label}</span></button>)}</div>
       <div className="mt-auto flex min-w-0 flex-wrap items-end justify-between gap-x-1 gap-y-1 border-t border-dashed border-line pt-[6px] pb-1">
         <div><div className="flex items-center gap-2 text-sm font-medium"><s>₹ {cardPrice(tour.original)}</s><span className="rounded bg-linear-to-r from-[#f24d0a] to-[#ff7928] px-2 py-1 text-[10px] font-semibold text-white">{tour.saving}% OFF</span></div><div className="mt-1 flex flex-wrap items-baseline gap-x-1"><strong className="text-lg">₹ {cardPrice(tour.price)}</strong><span className="text-[10px] font-medium text-[#363a44]">Starting price per adult</span></div></div>
-        <a className="ml-auto inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-brand px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#fee900] hover:text-ink" href={tour.url}>View Details</a>
+        <a className="ml-auto inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-brand px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#fee900] hover:text-ink" href={tourDetailsHref(tour)}>View Details</a>
       </div>
     </div>
   </article>
@@ -301,7 +305,73 @@ function BelowListing() {
   </>
 }
 
+const detailTabs = ['Itinerary', 'Inclusions', 'Summary', 'Highlights'] as const
+
+function EuropePackageDetail() {
+  const tour = tours[0]
+  const [activeTab, setActiveTab] = useState<typeof detailTabs[number]>('Itinerary')
+  const [gallery, setGallery] = useState<number | null>(null)
+  const [saved, setSaved] = useState(false)
+  const images = [['listing-paris.webp', 'The Eiffel Tower at sunset'], ['listing-swiss.webp', 'Swiss lakeside scenery'], ['blog-4.webp', 'Paris cityscape']]
+  const shift = (step: number) => setGallery((n) => n === null ? null : (n + step + images.length) % images.length)
+  useEffect(() => { document.title = 'Europe for All – Summer 2027 | Thomas Cook' }, [])
+
+  return <>
+    <Header />
+    <main className={`${shell} pb-12`}>
+      <nav aria-label="Breadcrumb" className="flex min-h-12 items-center gap-2 overflow-x-auto whitespace-nowrap text-xs font-medium text-brand [scrollbar-width:none]">
+        <a href="/" className="hover:underline">Europe Tour Packages</a><Chevron direction="right" size={12} /><span aria-current="page" className="text-[#565e73]">Europe for All – Summer 2027</span>
+      </nav>
+      <div className="grid grid-cols-2 gap-2 md:h-[380px] md:grid-cols-[2fr_1fr] md:grid-rows-2 md:gap-4" aria-label="Destination gallery">
+        {images.map(([image, label], index) => <button key={image} type="button" aria-label={`View photo: ${label}`} onClick={() => setGallery(index)} className={`relative overflow-hidden rounded-lg bg-mist ${index === 0 ? 'col-span-2 h-[225px] md:col-span-1 md:row-span-2 md:h-full' : 'h-24 md:h-full'}`}>
+          <Photo name={image} alt={label} className="size-full object-cover" eager />
+          {index === 2 && <span className="absolute right-2 bottom-2 rounded-md border border-line bg-white px-3 py-2 text-xs font-medium md:text-sm">View Gallery</span>}
+        </button>)}
+      </div>
+      <section className="my-6 rounded-xl border border-line bg-white p-4 md:p-6" aria-labelledby="package-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">{[`${tour.days - 1}N/${tour.days}D`, tour.kind, tour.tier].map((label) => <span key={label} className="rounded border border-[#edeef1] bg-[#f6f7f9] px-2 py-1 text-xs font-semibold text-brand">{label}</span>)}</div>
+          <span className="flex items-center gap-1.5"><Icon name="star" sprite="tags" size={15} /><b>{tour.rating.toFixed(1)}</b> <span className="text-[#565e73]">{tour.reviews} Reviews</span></span>
+        </div>
+        <h1 id="package-title" className="mt-3 text-2xl font-semibold md:text-3xl">Europe for All – Summer 2027</h1>
+        <p className="mt-2 font-medium text-[#565e73]">{tour.route.join(' • ')}</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#edeef1] pt-3">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">{inclusions.map(([label, icon]) => <li key={label} className="flex items-center gap-1.5"><Icon name={icon} sprite="icons" size={24} />{label}</li>)}</ul>
+          <button type="button" aria-pressed={saved} className="min-h-11 rounded-full bg-[#f6f7f9] px-3 text-brand" onClick={() => setSaved(!saved)}><span aria-hidden="true">{saved ? '♥' : '♡'}</span> {saved ? 'Added to Wishlist' : 'Add to Wishlist'}</button>
+        </div>
+      </section>
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_350px]">
+        <section className="min-w-0 rounded-xl border border-line bg-white">
+          <nav aria-label="Package information" className="flex flex-wrap gap-x-3 border-b border-line px-4 md:px-6">
+            {detailTabs.map((label) => <button type="button" key={label} aria-pressed={activeTab === label} aria-controls="package-panel" className={`min-h-12 border-b-[3px] px-1 font-medium ${activeTab === label ? 'border-brand text-brand' : 'border-transparent hover:text-brand'}`} onClick={() => setActiveTab(label)}>{label}</button>)}
+          </nav>
+          <div id="package-panel" className="p-4 md:p-6">
+            <h2 className="mb-4 text-xl font-semibold">{activeTab}</h2>
+            {activeTab === 'Itinerary' && <><ol className="grid gap-2">{tour.route.map((stop, i) => <li key={stop} className="flex items-center gap-3 rounded-lg border border-line px-3 py-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-mist text-xs font-semibold text-brand">{i + 1}</span><span className="font-medium">{stop}</span></li>)}</ol><p className="mt-4 text-[#565e73]">See the official package for the full day-by-day itinerary and departure dates.</p></>}
+            {activeTab === 'Inclusions' && <><ul className="grid gap-2 sm:grid-cols-2">{inclusions.map(([label, icon]) => <li key={label} className="flex items-center gap-2 rounded-lg border border-line px-3 py-3"><Icon name={icon} sprite="icons" size={24} />{label}</li>)}</ul><p className="mt-4 text-[#565e73]">Inclusions and exclusions may vary by departure. Confirm them on Thomas Cook before booking.</p></>}
+            {activeTab === 'Summary' && <dl className="grid gap-3 text-[#565e73]"><div><dt className="font-semibold text-ink">Duration</dt><dd>7 nights / 8 days</dd></div><div><dt className="font-semibold text-ink">Tour type</dt><dd>{tour.kind} · {tour.tier}</dd></div><div><dt className="font-semibold text-ink">Destinations</dt><dd>{tour.places.join(', ')}</dd></div></dl>}
+            {activeTab === 'Highlights' && <ul className="list-disc space-y-2 pl-5">{tour.route.map((stop) => <li key={stop}>{stop.slice(3)}</li>)}</ul>}
+            <a className="mt-4 inline-flex min-h-11 items-center gap-1 font-medium text-brand hover:underline" href={officialEuropeHref}>See full package on Thomas Cook <Chevron direction="right" size={14} /></a>
+          </div>
+        </section>
+        <aside className="rounded-xl border border-line bg-white p-4 shadow-sm md:sticky md:top-4 md:p-5" aria-label="Package price and booking">
+          <div className="flex items-center gap-2"><s className="text-[#565e73]">₹ {cardPrice(tour.original)}</s><span className="rounded bg-[#e9520b] px-2 py-1 text-xs font-semibold text-white">{tour.saving}% OFF</span></div>
+          <p className="mt-2 text-2xl font-bold">₹ {cardPrice(tour.price)}</p>
+          <p className="text-[#565e73]">Starting price per adult</p>
+          <a className={`${blue} mt-4 w-full`} href={officialEuropeHref}>Book Online</a>
+          <p className="mt-3 text-[#565e73]">Reference price. Check current fares, dates and availability on Thomas Cook.</p>
+        </aside>
+      </div>
+    </main>
+    {gallery !== null && <Modal title="Destination Gallery" close={() => setGallery(null)}><Photo name={images[gallery][0]} alt={images[gallery][1]} className="max-h-[62vh] w-full rounded-lg bg-mist object-contain" eager /><div className="mt-2 flex items-center justify-between"><button aria-label="Previous photo" className="grid size-11 place-items-center rounded-full hover:bg-mist" onClick={() => shift(-1)}><Chevron direction="left" /></button><p role="status">{gallery + 1} / {images.length} · {images[gallery][1]}</p><button aria-label="Next photo" className="grid size-11 place-items-center rounded-full hover:bg-mist" onClick={() => shift(1)}><Chevron direction="right" /></button></div></Modal>}
+  </>
+}
+
 export default function App() {
+  return window.location.pathname.replace(/\/$/, '') === europeDetailPath ? <EuropePackageDetail /> : <EuropeListing />
+}
+
+function EuropeListing() {
   const [panel, setPanel] = useState(false)
   const [mobilePanel, setMobilePanel] = useState(false)
   const [sortModal, setSortModal] = useState(false)
