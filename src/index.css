@@ -13,6 +13,11 @@
   --color-ink: #24262d;
   --color-line: #d7dae0;
   --color-mist: #f5faff;
+  --color-aegean: #122b40;
+  --color-limestone: #f8f5ef;
+  --color-brass: #79542d;
+  --color-champagne: #efd6ac;
+  --color-sandline: #e0d8cb;
 }
 
 @layer base {
