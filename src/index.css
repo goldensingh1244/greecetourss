@@ -1,10 +1,32 @@
 @import 'tailwindcss';
 
+@font-face { font-family: Poppins; src: url('/europe/poppins-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Poppins; src: url('/europe/poppins-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: Poppins; src: url('/europe/poppins-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: Poppins; src: url('/europe/poppins-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Playfair Display'; src: url('/europe/playfair-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+
+@theme {
+  --font-sans: Poppins, sans-serif;
+  --font-heading: 'Playfair Display', Georgia, serif;
+  --color-brand: #0f4ca4;
+  --color-ink: #24262d;
+  --color-line: #d7dae0;
+  --color-mist: #f5faff;
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  body { @apply bg-white font-sans text-sm text-ink; }
+  button { cursor: pointer; }
+  input[type='checkbox'], input[type='radio'] { accent-color: var(--color-brand); }
+  summary::-webkit-details-marker { display: none; }
+  .range-thumb::-webkit-slider-thumb { appearance: none; pointer-events: auto; border: 1px solid #b3b9c6; border-radius: 50%; background: white; box-shadow: 0 1px 5px #0003; height: 18px; width: 18px; cursor: grab; }
+  .range-thumb::-moz-range-thumb { pointer-events: auto; border: 1px solid #b3b9c6; border-radius: 50%; background: white; box-shadow: 0 1px 5px #0003; height: 18px; width: 18px; cursor: grab; }
 
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
     outline: 2px solid currentColor;
