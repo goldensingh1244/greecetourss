@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Explore Europe tour packages, compare itineraries, prices, inclusions, and ratings, and filter trips to find the right holiday for your travel needs.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
