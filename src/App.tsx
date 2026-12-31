@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import Home from './Home'
 import { site, mobile, office, email, whatsapp, address, maps, feedback, bank, livepay, destinations, tours, money, reviews, guide, steps, type Tour } from './greece'
 
 const asset = '/europe/'
@@ -8,15 +9,15 @@ const input = 'min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px
 const nav = [
   { label: 'Home', icon: 'holidays-01', href: '/#home' },
   { label: 'Popular Destinations', icon: 'hotel-01', href: '/#destinations' },
-  { label: 'Popular Tours', icon: 'cruise-01', href: '/#packages' },
+  { label: 'Popular Tours', icon: 'cruise-01', href: '/tours#packages' },
   { label: 'Other services', icon: 'flight-01', href: '/#services', menu: true },
   { label: 'Blog', icon: 'more-01', href: site + '/blog/' },
-  { label: 'Payment Methods', icon: 'forex-01', href: '/#payments', menu: true },
+  { label: 'Payment Methods', icon: 'forex-01', href: '/tours#payments', menu: true },
   { label: 'About Us', icon: '', href: '/#about' },
 ]
 const menus: Record<string, [string, string][]> = {
   'Other services': [['Travel services', '/#services'], ['Private transfers', 'https://holidaycab.com/el/p/seretis-travel']],
-  'Payment Methods': [['Before you pay', '/#payments'], ['Bank transfer', bank], ['Secure LivePay', livepay]],
+  'Payment Methods': [['Before you pay', '/tours#payments'], ['Bank transfer', bank], ['Secure LivePay', livepay]],
 }
 const sortOptions = ['Select an option', 'Price Low to High', 'Price High to Low', 'Duration Low to High', 'Duration High to Low']
 const durations = ['Half Day', 'Full Day', '2–6 Days', '7+ Days']
@@ -179,9 +180,10 @@ function TripCard() {
 }
 
 export default function App() {
-  const tour = tours.find((t) => location.pathname.replace(/\/$/, '') === tourDetailsHref(t))
+  const path = location.pathname.replace(/\/$/, '')
+  const tour = tours.find((t) => path === tourDetailsHref(t))
   const [preferences, setPreferences] = useState(false)
-  return <><div id="home"><Header />{tour ? <TourDetail tour={tour} /> : <GreeceListing />}</div><Footer openCookies={() => setPreferences(true)} /><CookieConsent preferences={preferences} setPreferences={setPreferences} /></>
+  return <>{path ? <><div id="home"><Header />{tour ? <TourDetail tour={tour} /> : <GreeceListing />}</div><Footer openCookies={() => setPreferences(true)} /></> : <Home openCookies={() => setPreferences(true)} />}<CookieConsent preferences={preferences} setPreferences={setPreferences} /></>
 }
 
 function ContactLinks() {
@@ -297,7 +299,7 @@ function TourDetail({ tour }: { tour: Tour }) {
   const [title] = useState(() => document.title)
   useEffect(() => { document.title = `${tour.name} | GreeceTours.com`; return () => { document.title = title } }, [tour.name, title])
   return <main className={`${shell} pb-10`}>
-    <nav aria-label="Breadcrumb" className="flex min-h-12 flex-wrap items-center gap-x-2 font-medium text-brand"><a className="flex min-h-11 items-center" href="/#packages">Greece Tour Packages</a><Chevron direction="right" size={12} /><span className="text-[#565e73]" aria-current="page">{tour.name}</span></nav>
+    <nav aria-label="Breadcrumb" className="flex min-h-12 flex-wrap items-center gap-x-2 font-medium text-brand"><a className="flex min-h-11 items-center" href="/tours#packages">Greece Tour Packages</a><Chevron direction="right" size={12} /><span className="text-[#565e73]" aria-current="page">{tour.name}</span></nav>
     <div className={`grid gap-2 ${tour.pictures.length > 1 ? 'grid-cols-2 md:h-[380px] md:grid-cols-[2fr_1fr] md:grid-rows-2 md:gap-4' : ''}`}>
       {tour.pictures.map((photo, index) => <button key={photo} aria-label={`Open photo ${index + 1} of ${tour.pictures.length}`} onClick={() => setGallery(index)} className={`overflow-hidden rounded-lg bg-mist ${index === 0 ? 'col-span-full h-[225px] md:col-span-1 md:row-span-2 md:h-[380px]' : 'h-24 md:h-full'}`}><Photo name={photo} alt="" className="size-full object-cover" eager /></button>)}
     </div>
@@ -319,14 +321,22 @@ function TourDetail({ tour }: { tour: Tour }) {
 }
 
 function GreeceListing() {
+  const [trip] = useState(() => new URLSearchParams(location.search))
   const [panel, setPanel] = useState(false)
   const [mobilePanel, setMobilePanel] = useState(false)
   const [sortModal, setSortModal] = useState(false)
   const [sort, setSort] = useState(0)
   const [tab, setTab] = useState('All Packages')
   const [list, setList] = useState(false)
-  const [query, setQuery] = useState('')
-  const [selection, setSelection] = useState<Selections>({})
+  const [query, setQuery] = useState(trip.get('destination') ?? '')
+  const [selection, setSelection] = useState<Selections>((): Selections => {
+    switch (trip.get('experience')) {
+      case 'journeys': return { Duration: ['2–6 Days', '7+ Days'] }
+      case 'day': return { Duration: ['Half Day', 'Full Day'], 'Tour Type': ['Sightseeing', 'Cruise and Tour'] }
+      case 'local': return { 'Tour Type': ['Local Food & Cuisine'] }
+      default: return {}
+    }
+  })
 
 
   const [compare, setCompare] = useState(false)
@@ -378,6 +388,7 @@ function GreeceListing() {
     <main>
       <Hero onSearch={(q) => { setQuery(q); setTab('All Packages'); listingRef.current?.scrollIntoView({ block: 'start' }) }} />
       <section id="packages" ref={listingRef} className={`${shell} pb-6`} aria-label="Greece tour packages">
+        {(trip.get('date') || trip.get('travellers')) && <p className="mb-2 rounded-lg bg-mist p-3 text-[#464c5e]">Trip preferences: {[trip.get('date'), trip.get('travellers') && `${trip.get('travellers')} traveller(s)`].filter(Boolean).join(' · ')}. Dates and party size are not checked against live availability.</p>}
         <nav aria-label="Breadcrumb" className="flex min-h-[54px] items-center gap-2 text-sm font-medium text-brand"><a className="flex min-h-11 items-center" href="/#home">Home</a><Chevron direction="right" size={12} /><span aria-current="page" className="text-[#565e73]">Greece Tour Packages</span></nav>
         <div className="mt-[5px] mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <div className="flex flex-wrap items-center gap-4"><h2 className="text-[15px] font-bold" aria-live="polite">{visible.length} Greece {visible.length === 1 ? 'Tour' : 'Tours'}</h2><span className="flex h-11 items-center rounded-lg border border-[#edeef1] px-2.5 text-sm font-medium text-[#565e73]">Local experts since 1989</span></div>
