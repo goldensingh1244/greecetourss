@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import TravelIcon, { type TravelIconName } from './TravelIcon'
+import TourHighlights from './TourHighlights'
 import { address, email, maps, mobile, money, office, site, tours, whatsapp } from './greece'
 
 const frame = 'mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8'
@@ -25,14 +26,19 @@ const places = [
   ['Paros', 'The Heart of the Cyclades', 'paros'],
 ] as const
 
-const featured = [
+type FeaturedEntry = readonly [id: number, name: string, category: string, description: string, photo: string, alt: string, source?: 'catalog']
+const featured: readonly FeaturedEntry[] = [
   [1, 'Athens–Mykonos–Santorini', 'Multi-day journeys', 'Three Greek icons in one journey: the historic capital, Cycladic Mykonos and the caldera of Santorini.', 'journey-cyclades', 'Whitewashed Santorini buildings above the Aegean'],
   [5, 'Athens–Mykonos–Santorini–Crete', 'Multi-day journeys', 'Pair the Greek capital with three distinct island landscapes.', 'journey-crete', 'Turquoise water and sun loungers on the Mykonos coastline'],
   [3, 'Athens–Delphi–Meteora–Mykonos–Santorini', 'Multi-day journeys', 'Combine mainland heritage with the whitewashed villages of the Cyclades.', 'journey-mainland', 'The Monastery of Saint Stephen overlooking the Meteora valley'],
   [6, 'Mykonos Day Trip', 'Day trips', 'Make a day of discovering the island of Mykonos.', 'journey-mykonos', 'Colourful waterfront houses in Little Venice, Mykonos'],
   [7, 'Milos Cooking Class', 'Local experiences', 'Explore Greek food through a cooking experience on Milos.', 'journey-milos', 'A table set with Greek dishes'],
   [8, 'Athens to Santorini', 'Multi-day journeys', 'Bring together the Greek capital and Santorini in one trip.', 'journey-santorini', 'A panoramic view of the Santorini caldera'],
-] as const
+  [0, 'Athens–Delphi–Meteora–Santorini', 'Multi-day journeys', 'Journey from ancient Athens through Delphi and Meteora to the edge of the Santorini caldera.', 'greece-feature-0.webp', 'Greece tour scenery', 'catalog'],
+  [2, 'Athens–Santorini–Crete', 'Island hopping', 'Pair historic Athens with a Santorini sunset and time to explore Crete.', 'greece-feature-2.webp', 'Coastal scenery in Crete', 'catalog'],
+  [4, 'Athens Acropolis & Museum Tour', 'Day trips', 'Explore the Acropolis and its museum on an expert-guided half-day tour.', 'greece-feature-4.webp', 'The Acropolis in Athens', 'catalog'],
+]
+const initialFeaturedCount = 6
 
 const reasons = [
   ['Greek expertise since 1989', 'Explore Greece with a travel agency rooted in the country it knows best.'],
@@ -102,23 +108,35 @@ function DestinationCard({ place: [name, tagline, photo] }: { place: typeof plac
   </article>
 }
 
-function FeaturedTourCard({ entry: [id, name, category, description, photo, alt] }: { entry: typeof featured[number] }) {
+function FeaturedTourCard({ entry: [id, name, category, description, photo, alt, source] }: { entry: FeaturedEntry }) {
   const tour = tours[id]
   const href = tourUrl(id)
+  const [image, setImage] = useState(0)
+  const photos = [photo, ...tour.pictures.filter((picture) => picture !== photo)]
+  const move = (step: number) => setImage((index) => (index + step + photos.length) % photos.length)
   return <div data-reveal className="min-w-0">
     <article className={`${lift} flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-[#d6e2f0] bg-white shadow-[0_6px_22px_-17px_#163d7780] hover:border-[#adc7ea]`}>
+      <div className="relative">
       <a href={href} className="group relative isolate block aspect-[1.6] overflow-hidden bg-[#153858] focus-visible:-outline-offset-4" aria-label={`${name} tour details`}>
-        <Picture file={photo} editorial="tour" alt={alt} className={`size-full object-cover ${photoZoom}`} />
+        <Picture key={photos[image]} file={photos[image]} editorial={image === 0 && !source ? 'tour' : undefined} alt={image === 0 ? alt : `Destination scenery for ${name}`} className={`size-full object-cover ${photoZoom}`} />
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#0a244a]/24 to-transparent to-60%" />
         <span className={`absolute top-3 left-3 inline-flex max-w-[calc(100%-24px)] items-center gap-2 rounded-full px-3 py-2 text-xs leading-4 font-semibold shadow-sm sm:top-4 sm:left-4 ${id === 1 ? 'bg-[#fee900] text-[#172138]' : 'bg-white text-[#173558]'}`}>
           <TravelIcon name="clock" size={15} />{tour.duration}
         </span>
       </a>
+      {photos.length > 1 && <>
+        <button type="button" onClick={() => move(-1)} aria-label={`Previous photo for ${name}`} className="absolute top-1/2 left-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white text-brand shadow-md hover:bg-mist"><TravelIcon name="chevron-left" size={19} /></button>
+        <button type="button" onClick={() => move(1)} aria-label={`Next photo for ${name}`} className="absolute top-1/2 right-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white text-brand shadow-md hover:bg-mist"><TravelIcon name="chevron-right" size={19} /></button>
+        <span aria-hidden="true" className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-[#112e55] px-2.5 py-1 text-xs font-semibold text-white">{image + 1} / {photos.length}</span>
+        <span className="sr-only" role="status">{name}: photo {image + 1} of {photos.length}</span>
+      </>}
+      </div>
       <div className="flex flex-1 flex-col px-4 pt-4 pb-4 sm:px-5 sm:pt-5">
         <p className="w-fit rounded-full bg-[#eaf2fd] px-3 py-1.5 text-xs leading-4 font-semibold tracking-wide text-brand">{category}</p>
         <h3 className="mt-3 font-heading text-[23px] leading-[1.2] font-semibold text-[#142440] [overflow-wrap:anywhere] xl:text-[26px]">{name}</h3>
         <p className="mt-2 mb-5 flex-1 leading-6 text-[#46556d]">{description}</p>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#e2eaf4] pt-3">
+        <TourHighlights tour={tour} />
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-dashed border-[#d6e2f0] pt-3">
           {id === 1 ? <p className="leading-tight text-[#46556d]"><span className="block text-sm">From</span><strong className="text-[25px] font-semibold tracking-tight text-[#142440]">{money(tour.price)}</strong></p> : <p className="text-sm font-semibold text-[#1e3657]">Price on inquiry</p>}
           <a className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-[#103e80]" href={href} aria-label={`View tour: ${name}`}>View Tour <span className={movingArrow}><Arrow /></span></a>
         </div>
@@ -230,8 +248,13 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
   const [requests, setRequests] = useState('')
   const [review, setReview] = useState(false)
   const [story, setStory] = useState<number | null>(null)
+  const [showMoreTours, setShowMoreTours] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
   const menuRef = useRef<HTMLDetailsElement>(null)
+  const extraToursRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (showMoreTours) extraToursRef.current?.querySelector('a')?.focus()
+  }, [showMoreTours])
   useEffect(() => {
     if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const observer = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
@@ -321,7 +344,11 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
       </div></section>
       <section id="packages" aria-labelledby="featured-title" className="border-y border-[#dce7f4] bg-linear-to-b from-[#edf4fd] to-[#f7faff] py-9 md:py-13"><div className={frame}>
         <CollectionHeading id="featured-title" eyebrow="CURATED JOURNEYS" title="Featured Tours" description="Find your favourite way to experience Greece, from island journeys to local encounters." href="/tours" action="Explore All Tours" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">{featured.map((entry) => <FeaturedTourCard entry={entry} key={entry[0]} />)}</div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">{featured.slice(0, initialFeaturedCount).map((entry) => <FeaturedTourCard entry={entry} key={entry[0]} />)}</div>
+        <div id="more-featured-tours" ref={extraToursRef} hidden={!showMoreTours}>
+          {showMoreTours && <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:mt-6 lg:grid-cols-3 lg:gap-6">{featured.slice(initialFeaturedCount).map((entry) => <FeaturedTourCard entry={entry} key={entry[0]} />)}</div>}
+        </div>
+        <div className="mt-6 flex justify-center"><button type="button" className={outline} aria-expanded={showMoreTours} aria-controls="more-featured-tours" onClick={() => setShowMoreTours((value) => !value)}>{showMoreTours ? 'Show fewer tours' : `Show ${featured.length - initialFeaturedCount} more tours`}<TravelIcon name="chevron-right" size={17} className={showMoreTours ? '-rotate-90' : 'rotate-90'} /></button></div>
       </div></section>
       <section id="about" className={`${frame} grid gap-4 py-8 md:grid-cols-[1.08fr_1fr] md:py-11 lg:gap-5`}>
         <div data-reveal className="group relative min-h-62.5 overflow-hidden rounded-2xl bg-mist md:min-h-88"><Picture file="seretis-delphi.webp" alt="Ancient stone columns in the mountain landscape of Delphi" className={`absolute inset-0 size-full object-cover ${photoZoom}`} /><div className="absolute right-4 bottom-4 rounded-xl border border-[#fff4a1] bg-[#fee900] px-5 py-3 text-center text-[#172138] shadow-lg sm:right-5 sm:bottom-5"><strong className="block font-heading text-4xl leading-none">1989</strong><span className="mt-1 block text-sm font-medium">The year it began</span></div></div>

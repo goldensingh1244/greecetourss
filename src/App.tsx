@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import Home from './Home'
+import TourHighlights from './TourHighlights'
+import TravelIcon from './TravelIcon'
 import { site, mobile, office, email, whatsapp, address, maps, feedback, bank, livepay, destinations, tours, money, reviews, guide, steps, type Tour } from './greece'
 
 const asset = '/europe/'
@@ -141,7 +143,7 @@ function TourCard({ tour, compare, selected, toggle, list }: { tour: Tour; compa
   return <article className={`group flex h-full min-w-0 flex-col gap-4 rounded-2xl border border-line bg-white p-4 ${list ? 'lg:flex-row' : ''}`}>
     <div className={`relative h-48 shrink-0 touch-pan-y overflow-hidden rounded-lg bg-[#dce9f5] ${list ? 'lg:h-[230px] lg:w-[33%] lg:max-w-[360px]' : 'w-full'}`} onTouchStart={(e) => { touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }} onTouchEnd={(e) => { if (!touchStart.current) return; const dx = e.changedTouches[0].clientX - touchStart.current.x; const dy = e.changedTouches[0].clientY - touchStart.current.y; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1); touchStart.current = null }}>
       <Photo name={tour.pictures[image]} alt={`Destination scenery for ${tour.name}`} className="size-full object-cover" eager={tour.id < 3} />
-      <span className="absolute top-3 left-0 flex min-h-8 items-center rounded-r-full bg-[#ff7900] px-2.5 text-xs font-semibold text-ink">{tour.id < 5 ? 'Featured Tour' : 'Explore Greece'}</span>
+      <span className="absolute top-3 left-0 flex min-h-8 items-center gap-1.5 rounded-r-full bg-[#fee900] px-2.5 text-xs font-semibold text-ink"><TravelIcon name="compass" size={15} />{tour.id < 5 ? 'Featured Tour' : 'Explore Greece'}</span>
       <button type="button" aria-label={wish ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={wish} onClick={() => setWish(!wish)} className={`absolute top-1 right-1 grid size-11 place-items-center rounded-full bg-black/60 text-white ${wish ? '' : '[@media(hover:hover)_and_(pointer:fine)]:opacity-0 focus:opacity-100 group-hover:opacity-100'}`}><span className="text-[22px]" aria-hidden="true">{wish ? '♥' : '♡'}</span></button>
       {tour.pictures.length > 1 && <button type="button" aria-label="Previous photo" onClick={() => move(-1)} className="absolute top-1/2 left-0 grid size-12 -translate-y-1/2 place-items-center rounded-full"><span className={`grid size-7 place-items-center rounded-full bg-white shadow ${image === 0 ? 'text-[#858585]' : 'text-black'}`}><Chevron direction="left" size={18} /></span></button>}
       {tour.pictures.length > 1 && <button type="button" aria-label="Next photo" onClick={() => move(1)} className="absolute top-1/2 right-0 grid size-12 -translate-y-1/2 place-items-center rounded-full"><span className="grid size-7 place-items-center rounded-full bg-white text-black shadow"><Chevron direction="right" size={18} /></span></button>}
@@ -149,15 +151,16 @@ function TourCard({ tour, compare, selected, toggle, list }: { tour: Tour; compa
     </div>
     <div className="flex min-w-0 flex-1 flex-col">
       <div className="flex min-h-[30px] flex-wrap items-center gap-2 text-xs">
-        <span className={badge}>{tour.duration}</span>{tour.types.slice(0, 2).map((type) => <span key={type} className={badge}>{type}</span>)}
+        <span className={`${badge} inline-flex items-center gap-1.5`}><TravelIcon name="clock" size={14} />{tour.duration}</span>{tour.types.slice(0, 2).map((type) => <span key={type} className={badge}>{type}</span>)}
 
       </div>
       <h3 className="mt-2 text-base leading-snug font-semibold md:mt-4 md:min-h-10 md:text-sm md:leading-5"><a href={tourDetailsHref(tour)} className="hover:text-brand hover:underline">{tour.name.replace(' - ', ' – ')}</a></h3>
       <p className="mt-2 text-sm leading-[26px] font-medium text-[#565e73] md:min-h-14" title={tour.route.join(' • ')}>{tour.route.slice(0, 7).map((stop, i) => <span className="inline-block" key={stop}>{stop}{i < Math.min(tour.route.length, 7) - 1 && <span className="mx-1.5 text-[#aab1c2]" aria-hidden="true">•</span>}</span>)}{tour.route.length > 7 && <span className="ml-1.5 font-semibold text-brand">+{tour.route.length - 7}</span>}</p>
       <p className="mb-4 text-sm leading-6 text-[#464c5e]">{tour.description}</p>
-      <div className="mt-auto flex min-w-0 flex-wrap items-end justify-between gap-x-1 gap-y-1 border-t border-dashed border-line pt-[6px] pb-1">
+      <div className="mt-auto"><TourHighlights tour={tour} /></div>
+      <div className="mt-3 flex min-w-0 flex-wrap items-end justify-between gap-x-1 gap-y-1 border-t border-dashed border-line pt-[6px] pb-1">
         <div className="mt-1 flex items-baseline gap-1"><span className="text-[#565e73]">From</span><strong className="text-lg">{money(tour.price)}</strong></div>
-        <a className="ml-auto inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-[#fee900] hover:text-ink min-[380px]:w-auto" href={tourDetailsHref(tour)}>View Tour Details</a>
+        <a className="ml-auto inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-[#fee900] hover:text-ink min-[380px]:w-auto" href={tourDetailsHref(tour)}>View Tour Details <TravelIcon name="arrow-right" size={16} /></a>
       </div>
     </div>
   </article>
