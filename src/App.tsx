@@ -4,7 +4,7 @@ import TourHighlights from './TourHighlights'
 import TravelIcon, { type TravelIconName } from './TravelIcon'
 import { site, mobile, office, email, whatsapp, address, maps, feedback, bank, livepay, destinations, tours, money, reviews, guide, steps, type Tour } from './greece'
 
-const asset = '/europe/'
+const asset = `${import.meta.env.BASE_URL}europe/`
 const shell = 'mx-auto w-full max-w-[1320px] px-4 md:px-3 min-[1200px]:max-[1438px]:max-w-[1140px]'
 const blue = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-4 font-medium text-white transition-colors hover:bg-[#fee900] hover:text-ink'
 const input = 'min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-[#565e73] md:text-sm'

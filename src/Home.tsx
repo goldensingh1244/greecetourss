@@ -4,6 +4,7 @@ import TourHighlights from './TourHighlights'
 import { address, email, maps, mobile, money, office, site, tours, whatsapp } from './greece'
 
 const frame = 'mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8'
+const asset = `${import.meta.env.BASE_URL}europe/`
 const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-[#103e80]'
 const outline = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-brand/45 bg-white px-4 text-sm font-medium text-brand transition-colors hover:bg-mist hover:border-brand'
 const eyebrow = 'text-sm leading-5 font-semibold tracking-wide text-brand'
@@ -73,12 +74,12 @@ function Picture({ file, alt = '', className = '', eager = false, mobileFile, ed
   const sizes = editorial === 'destination'
     ? '(min-width: 1360px) 310px, (min-width: 1024px) calc((100vw - 124px) / 4), (min-width: 640px) calc((100vw - 64px) / 2), calc((100vw - 44px) / 2)'
     : '(min-width: 1360px) 416px, (min-width: 1024px) calc((100vw - 112px) / 3), (min-width: 640px) calc((100vw - 64px) / 2), calc(100vw - 32px)'
-  const src = editorial ? `/europe/editorial/${file}-${widths[0]}.webp` : `/europe/${file}`
-  const image = <img key={retryWithoutSource ? 'fallback' : 'primary'} src={src} srcSet={editorial && !retryWithoutSource ? widths.map((width) => `/europe/editorial/${file}-${width}.webp ${width}w`).join(', ') : undefined} sizes={editorial ? sizes : undefined} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding={eager ? 'auto' : 'async'} onError={(event) => {
+  const src = editorial ? `${asset}editorial/${file}-${widths[0]}.webp` : `${asset}${file}`
+  const image = <img key={retryWithoutSource ? 'fallback' : 'primary'} src={src} srcSet={editorial && !retryWithoutSource ? widths.map((width) => `${asset}editorial/${file}-${width}.webp ${width}w`).join(', ') : undefined} sizes={editorial ? sizes : undefined} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding={eager ? 'auto' : 'async'} onError={(event) => {
     if (!retryWithoutSource && (mobileFile || editorial) && event.currentTarget.currentSrc !== event.currentTarget.src) setRetryWithoutSource(true)
     else setError(true)
   }} />
-  return mobileFile && !retryWithoutSource ? <picture><source media="(max-width: 639px)" srcSet={`/europe/${mobileFile}`} />{image}</picture> : image
+  return mobileFile && !retryWithoutSource ? <picture><source media="(max-width: 639px)" srcSet={`${asset}${mobileFile}`} />{image}</picture> : image
 }
 
 function CollectionHeading({ id, eyebrow: label, title, description, href, action }: { id: string; eyebrow: string; title: string; description: string; href: string; action: string }) {
@@ -334,22 +335,22 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
       </div>
     </header>
     <main id="main" ref={mainRef} tabIndex={-1} className="scroll-mt-20 [&_section[id]]:scroll-mt-20">
-      <section className="relative isolate flex min-h-[410px] items-center overflow-hidden bg-[#1b3756] text-white sm:min-h-[490px] lg:min-h-[530px]">
+      <section className="relative isolate flex min-h-[380px] items-center overflow-hidden bg-[#1b3756] text-white sm:min-h-[490px] lg:min-h-[530px]">
         <Picture file="seretis-santorini-wide.webp" mobileFile="seretis-santorini-mobile.webp" alt="Sunset over Santorini’s blue-domed churches and the Aegean caldera" eager className="absolute inset-0 -z-20 size-full object-cover object-[center_52%] motion-safe:animate-travel-drift" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#071a33df_0%,#0b264bb0_40%,#11335618_78%),linear-gradient(0deg,#0c2b53b0_0%,transparent_30%)] sm:bg-[linear-gradient(90deg,#071a33b0_0%,#091d3aab_34%,#0d2c5340_57%,transparent_77%),linear-gradient(0deg,#0b2d55a6_0%,transparent_34%)]" />
-        <div className={`${frame} pt-24 pb-13 sm:pt-28 sm:pb-25 lg:py-28`}>
-          <p className="flex items-center gap-2 text-sm font-semibold tracking-wide text-white motion-safe:animate-travel-enter"><span aria-hidden="true" className="h-px w-5 bg-[#fee900]" />GREEK TRAVEL SPECIALISTS SINCE 1989</p>
-          <h1 className="mt-3 max-w-[790px] text-balance font-heading text-[clamp(2.15rem,8.75vw,2.65rem)] leading-[1.06] font-semibold tracking-tight motion-safe:animate-travel-enter [animation-delay:90ms] [text-shadow:0_2px_16px_#102a4980] sm:text-[clamp(2.45rem,5.1vw,4.5rem)]">Discover Greece, Your Way.</h1>
-          <p className="mt-4 max-w-[510px] text-base leading-7 text-white motion-safe:animate-travel-enter [animation-delay:170ms]">Explore extraordinary islands, ancient wonders and unforgettable journeys with Greece travel experts since 1989.</p>
-          <div className="mt-5 flex flex-wrap gap-2 motion-safe:animate-travel-enter [animation-delay:250ms] sm:mt-6 sm:gap-3"><a href="#destinations" className={`${yellow} max-sm:px-4`}>Explore Greece <Arrow /></a><a href="/tours" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/80 bg-[#112e55]/60 px-4 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-brand sm:px-5">Browse Tours</a></div>
-          <span className="mt-4 flex w-fit items-center gap-2 rounded-full border border-white/45 bg-[#103361]/85 px-3 py-1.5 text-sm font-medium text-white shadow-sm motion-safe:animate-travel-enter [animation-delay:340ms] sm:absolute sm:right-8 sm:bottom-[62px] sm:mt-0"><TravelIcon name="pin" size={16} className="text-[#fee900]" />Oia, Santorini</span>
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#071a33e8_0%,#0b264bc7_56%,#11335645_100%),linear-gradient(0deg,#0c2b53c2_0%,#0c2b531a_58%)] sm:bg-[linear-gradient(90deg,#071a33b0_0%,#091d3aab_34%,#0d2c5340_57%,transparent_77%),linear-gradient(0deg,#0b2d55a6_0%,transparent_34%)]" />
+        <div className={`${frame} pt-20 pb-11 sm:pt-28 sm:pb-25 lg:py-28`}>
+          <p className="flex items-center gap-2 text-xs font-semibold tracking-[.09em] text-white motion-safe:animate-travel-enter sm:text-sm sm:tracking-wide"><span aria-hidden="true" className="h-px w-5 bg-[#fee900]" />GREEK TRAVEL SPECIALISTS SINCE 1989</p>
+          <h1 className="mt-2.5 max-w-[790px] text-balance font-heading text-[clamp(2rem,8vw,2.65rem)] leading-[1.04] font-semibold tracking-tight motion-safe:animate-travel-enter [animation-delay:90ms] [text-shadow:0_2px_16px_#102a4980] sm:mt-3 sm:text-[clamp(2.45rem,5.1vw,4.5rem)]">Discover Greece, Your Way.</h1>
+          <p className="mt-3 max-w-[460px] text-[15px] leading-6 text-white motion-safe:animate-travel-enter [animation-delay:170ms] sm:mt-4 sm:text-base sm:leading-7">Explore extraordinary islands, ancient wonders and unforgettable journeys with Greece travel experts since 1989.</p>
+          <div className="mt-4 flex flex-wrap gap-2 motion-safe:animate-travel-enter [animation-delay:250ms] sm:mt-6 sm:gap-3"><a href="#destinations" className={`${yellow} min-h-11 max-sm:px-4`}>Explore Greece <Arrow /></a><a href="/tours" className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/80 bg-[#112e55]/60 px-4 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-brand sm:min-h-12 sm:px-5">Browse Tours</a></div>
+          <span className="mt-3 flex w-fit items-center gap-2 rounded-full border border-white/45 bg-[#103361]/85 px-3 py-1.5 text-sm font-medium text-white shadow-sm motion-safe:animate-travel-enter [animation-delay:340ms] sm:absolute sm:right-8 sm:bottom-[62px] sm:mt-0"><TravelIcon name="pin" size={16} className="text-[#fee900]" />Oia, Santorini</span>
         </div>
       </section>
       <div className="relative z-10 -mt-8 bg-linear-to-b from-transparent from-8% to-mist to-64% sm:-mt-11">
       <div className={frame}>
-        <section aria-labelledby="finder-title" className="rounded-2xl border border-white bg-white p-4 shadow-[0_12px_35px_-9px_#13366738] sm:px-6 sm:py-5">
-          <h2 id="finder-title" className="mb-3 text-xl font-semibold text-[#172138] sm:text-[22px]">Find your Greek escape</h2>
-          <form className="grid items-end gap-3 min-[375px]:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-4" onSubmit={(e) => { e.preventDefault(); findTours() }}>
+        <section aria-labelledby="finder-title" className="rounded-2xl border border-white bg-white p-3.5 shadow-[0_12px_35px_-9px_#13366738] sm:px-6 sm:py-5">
+          <h2 id="finder-title" className="mb-2.5 text-lg font-semibold text-[#172138] sm:mb-3 sm:text-[22px]">Find your Greek escape</h2>
+          <form className="grid items-end gap-2.5 min-[375px]:grid-cols-2 sm:gap-3 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-4" onSubmit={(e) => { e.preventDefault(); findTours() }}>
             {choiceFields('finder')}<button className={`${button} min-[375px]:col-span-2 lg:col-span-1 lg:min-w-[145px]`}><TravelIcon name="search" size={17} />Find Tours</button>
           </form>
         </section>
