@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { address, email, maps, mobile, office, site, tours, whatsapp } from './greece'
+import { address, email, maps, mobile, money, office, site, tours, whatsapp } from './greece'
 
 const frame = 'mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8'
 const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-[#103e80]'
@@ -8,29 +8,29 @@ const eyebrow = 'text-sm leading-5 font-semibold tracking-wide text-brand'
 const heading = 'font-heading text-[clamp(1.75rem,3.5vw,2.65rem)] leading-tight font-semibold text-[#172138]'
 const field = 'min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 text-sm text-ink transition-colors hover:border-brand/50'
 const yellow = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#fee900] px-6 text-sm font-semibold text-[#142037] shadow-[0_5px_18px_#0c224433] transition-[background,box-shadow,transform] hover:bg-[#fff279] hover:shadow-[0_8px_26px_#0c224455] motion-safe:hover:-translate-y-0.5'
-const badge = 'inline-flex w-fit rounded border border-[#edeef1] bg-[#f6f7f9] px-2 py-1 text-xs font-semibold text-brand'
 const lift = 'transition-[box-shadow,transform,border-color] duration-300 hover:shadow-[0_12px_30px_-18px_#103b7970] motion-safe:hover:-translate-y-1'
 const photoZoom = 'motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.05] motion-safe:group-focus-visible:scale-[1.05]'
 const navLink = 'relative inline-flex min-h-11 items-center whitespace-nowrap font-medium text-[#27374b] transition-colors hover:text-brand after:absolute after:inset-x-0 after:bottom-2.5 after:h-px after:origin-left after:scale-x-0 after:bg-brand after:transition-transform hover:after:scale-x-100'
+const movingArrow = 'shrink-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:translate-x-0.5'
 
 const places = [
-  ['Santorini', 'The Caldera Island', 'greece-card-5.webp'],
-  ['Athens', 'The Historic Capital', 'greece-feature-4.webp'],
-  ['Mykonos', 'The Island of Winds', 'greece-card-0.webp'],
-  ['Crete', 'Greece’s Largest Island', 'greece-feature-2.webp'],
-  ['Meteora', 'Monasteries in the Sky', 'greece-meteora.webp'],
-  ['Milos', 'The Volcanic Island', 'seretis-milos.webp'],
-  ['Delphi', 'At the Foot of Parnassus', 'seretis-delphi.webp'],
-  ['Paros', 'The Heart of the Cyclades', 'seretis-paros.webp'],
+  ['Santorini', 'The Caldera Island', 'santorini'],
+  ['Athens', 'The Historic Capital', 'athens'],
+  ['Mykonos', 'The Island of Winds', 'mykonos'],
+  ['Crete', 'Greece’s Largest Island', 'crete'],
+  ['Meteora', 'Monasteries in the Sky', 'meteora'],
+  ['Milos', 'The Volcanic Island', 'milos'],
+  ['Delphi', 'At the Foot of Parnassus', 'delphi'],
+  ['Paros', 'The Heart of the Cyclades', 'paros'],
 ] as const
 
 const featured = [
-  [1, 'Athens–Mykonos–Santorini', 'Multi-day journeys', 'Three Greek icons in one journey: the historic capital, Cycladic Mykonos and the caldera of Santorini.'],
-  [5, 'Athens–Mykonos–Santorini–Crete', 'Multi-day journeys', 'Pair the Greek capital with three distinct island landscapes.'],
-  [3, 'Athens–Delphi–Meteora–Mykonos–Santorini', 'Multi-day journeys', 'Combine mainland heritage with the whitewashed villages of the Cyclades.'],
-  [6, 'Mykonos Day Trip', 'Day trips', 'Make a day of discovering the island of Mykonos.'],
-  [7, 'Milos Cooking Class', 'Local experiences', 'Explore Greek food through a cooking experience on Milos.'],
-  [8, 'Athens to Santorini', 'Multi-day journeys', 'Bring together the Greek capital and Santorini in one trip.'],
+  [1, 'Athens–Mykonos–Santorini', 'Multi-day journeys', 'Three Greek icons in one journey: the historic capital, Cycladic Mykonos and the caldera of Santorini.', 'journey-cyclades', 'Whitewashed Santorini buildings above the Aegean'],
+  [5, 'Athens–Mykonos–Santorini–Crete', 'Multi-day journeys', 'Pair the Greek capital with three distinct island landscapes.', 'journey-crete', 'Turquoise water and sun loungers on the Mykonos coastline'],
+  [3, 'Athens–Delphi–Meteora–Mykonos–Santorini', 'Multi-day journeys', 'Combine mainland heritage with the whitewashed villages of the Cyclades.', 'journey-mainland', 'The Monastery of Saint Stephen overlooking the Meteora valley'],
+  [6, 'Mykonos Day Trip', 'Day trips', 'Make a day of discovering the island of Mykonos.', 'journey-mykonos', 'Colourful waterfront houses in Little Venice, Mykonos'],
+  [7, 'Milos Cooking Class', 'Local experiences', 'Explore Greek food through a cooking experience on Milos.', 'journey-milos', 'A table set with Greek dishes'],
+  [8, 'Athens to Santorini', 'Multi-day journeys', 'Bring together the Greek capital and Santorini in one trip.', 'journey-santorini', 'A panoramic view of the Santorini caldera'],
 ] as const
 
 const reasons = [
@@ -54,11 +54,72 @@ function Arrow({ up = false }: { up?: boolean }) {
   return <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{up ? <path d="M12 20V4m-6 6 6-6 6 6" /> : <path d="M4 12h15m-6-6 6 6-6 6" />}</svg>
 }
 
-function Picture({ file, alt = '', className = '', eager = false, mobileFile }: { file: string; alt?: string; className?: string; eager?: boolean; mobileFile?: string }) {
+function Picture({ file, alt = '', className = '', eager = false, mobileFile, editorial }: { file: string; alt?: string; className?: string; eager?: boolean; mobileFile?: string; editorial?: 'destination' | 'tour' }) {
   const [error, setError] = useState(false)
   if (error) return <span className={`${className} grid place-items-center bg-[#1b3756] text-white`}>Image unavailable</span>
-  const image = <img src={`/europe/${file}`} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding={eager ? 'auto' : 'async'} onError={() => setError(true)} />
+  const widths = editorial === 'destination' ? [384, 768] : [480, 896]
+  const sizes = editorial === 'destination'
+    ? '(min-width: 1360px) 310px, (min-width: 1024px) calc((100vw - 124px) / 4), (min-width: 640px) calc((100vw - 64px) / 2), calc((100vw - 44px) / 2)'
+    : '(min-width: 1360px) 416px, (min-width: 1024px) calc((100vw - 112px) / 3), (min-width: 640px) calc((100vw - 64px) / 2), calc(100vw - 32px)'
+  const src = editorial ? `/europe/editorial/${file}-${widths[0]}.webp` : `/europe/${file}`
+  const image = <img src={src} srcSet={editorial ? widths.map((width) => `/europe/editorial/${file}-${width}.webp ${width}w`).join(', ') : undefined} sizes={editorial ? sizes : undefined} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding={eager ? 'auto' : 'async'} onError={() => setError(true)} />
   return mobileFile ? <picture><source media="(max-width: 639px)" srcSet={`/europe/${mobileFile}`} />{image}</picture> : image
+}
+
+function CollectionHeading({ id, eyebrow: label, title, description, href, action }: { id: string; eyebrow: string; title: string; description: string; href: string; action: string }) {
+  return <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-8">
+    <div>
+      <p className="flex items-center gap-2.5 text-sm font-semibold tracking-[.09em] text-brand"><span aria-hidden="true" className="h-0.5 w-5 shrink-0 rounded-full bg-[#e1bd00]" />{label}</p>
+      <h2 id={id} className="mt-2 font-heading text-[clamp(2rem,4.15vw,3.5rem)] leading-[1.12] font-semibold tracking-tight text-[#142440]">{title}</h2>
+      <p className="mt-3 max-w-[590px] leading-7 text-[#46556d] sm:text-base">{description}</p>
+    </div>
+    <a className="group inline-flex min-h-11 items-center gap-3 rounded-full border border-[#bed2ec] bg-white py-1 pr-1 pl-4 text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-mist" href={href}>
+      {action}<span aria-hidden="true" className={`grid size-8 place-items-center rounded-full bg-[#eaf2fd] text-brand ${movingArrow}`}><Arrow /></span>
+    </a>
+  </div>
+}
+
+function DestinationCard({ place: [name, tagline, photo] }: { place: typeof places[number] }) {
+  const href = name === 'Paros' ? site + '/discover-the-magic-of-the-cyclades-explore-greeces-most-beautiful-islands/' : `/tours?destination=${encodeURIComponent(name)}`
+  return <article data-reveal className="min-w-0">
+    <a href={href} className={`${lift} group relative isolate flex aspect-[.84] min-h-[168px] flex-col justify-end overflow-hidden rounded-[18px] border border-[#b4c9e3] bg-[#153858] p-2.5 shadow-[0_6px_18px_-14px_#15385890] hover:border-brand/70 sm:aspect-[1.23] sm:rounded-[22px] sm:p-4 lg:aspect-[1.15] xl:p-5`}>
+      <Picture file={photo} editorial="destination" className={`absolute inset-0 -z-20 size-full object-cover ${photoZoom}`} />
+      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-[#06172d] via-[#081e36]/64 via-31% to-transparent to-78%" />
+      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-[#05152e]/55 to-transparent to-66% opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
+      <div className="flex min-w-0 items-end justify-between gap-1.5 text-white sm:gap-3">
+        <div className="min-w-0">
+          <p className="max-w-[18ch] text-xs leading-[1.3] font-semibold text-[#f0f5ff] sm:tracking-wide">{tagline}</p>
+          <h3 className="mt-1 font-heading text-[19px] leading-tight font-semibold min-[375px]:text-[21px] sm:text-[28px] xl:text-[32px]">{name}</h3>
+        </div>
+        <span aria-hidden="true" className={`grid size-7 place-items-center rounded-full bg-white text-brand shadow-sm sm:size-10 ${movingArrow}`}><Arrow /></span>
+      </div>
+    </a>
+  </article>
+}
+
+function FeaturedTourCard({ entry: [id, name, category, description, photo, alt] }: { entry: typeof featured[number] }) {
+  const tour = tours[id]
+  const href = tourUrl(id)
+  return <div data-reveal className="min-w-0">
+    <article className={`${lift} flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-[#d6e2f0] bg-white shadow-[0_6px_22px_-17px_#163d7780] hover:border-[#adc7ea]`}>
+      <a href={href} className="group relative isolate block aspect-[1.6] overflow-hidden bg-[#153858] focus-visible:-outline-offset-4" aria-label={`${name} tour details`}>
+        <Picture file={photo} editorial="tour" alt={alt} className={`size-full object-cover ${photoZoom}`} />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#0a244a]/24 to-transparent to-60%" />
+        <span className={`absolute top-3 left-3 inline-flex max-w-[calc(100%-24px)] items-center gap-2 rounded-full px-3 py-2 text-xs leading-4 font-semibold shadow-sm sm:top-4 sm:left-4 ${id === 1 ? 'bg-[#fee900] text-[#172138]' : 'bg-white text-[#173558]'}`}>
+          <svg aria-hidden="true" className="shrink-0" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="10" cy="10" r="7.5" /><path d="M10 6v4l2.5 1.5" /></svg>{tour.duration}
+        </span>
+      </a>
+      <div className="flex flex-1 flex-col px-4 pt-4 pb-4 sm:px-5 sm:pt-5">
+        <p className="w-fit rounded-full bg-[#eaf2fd] px-3 py-1.5 text-xs leading-4 font-semibold tracking-wide text-brand">{category}</p>
+        <h3 className="mt-3 font-heading text-[23px] leading-[1.2] font-semibold text-[#142440] [overflow-wrap:anywhere] xl:text-[26px]">{name}</h3>
+        <p className="mt-2 mb-5 flex-1 leading-6 text-[#46556d]">{description}</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#e2eaf4] pt-3">
+          {id === 1 ? <p className="leading-tight text-[#46556d]"><span className="block text-sm">From</span><strong className="text-[25px] font-semibold tracking-tight text-[#142440]">{money(tour.price)}</strong></p> : <p className="text-sm font-semibold text-[#1e3657]">Price on inquiry</p>}
+          <a className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-[#103e80]" href={href} aria-label={`View tour: ${name}`}>View Tour <span className={movingArrow}><Arrow /></span></a>
+        </div>
+      </div>
+    </article>
+  </div>
 }
 
 function Wordmark() {
@@ -202,10 +263,10 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
     <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
     <header className="sticky top-0 z-30 -mb-[72px] h-[72px] px-3 pt-2 sm:px-4">
       <div className="mx-auto max-w-[1504px] rounded-2xl border border-white/90 bg-white/95 px-3 shadow-[0_5px_24px_#15385819] supports-backdrop-filter:backdrop-blur-sm sm:px-5">
-      <div className="flex min-h-14 items-center justify-between gap-2 min-[1100px]:hidden">
-        <a href="#home" className="inline-flex min-h-11 items-center"><Wordmark /></a>
+      <div className="flex min-h-14 items-center justify-between gap-2.5 min-[1100px]:hidden">
+        <a href="#home" className="inline-flex min-h-11 items-center" aria-label="GreeceTours.com home"><Wordmark /></a>
         <details ref={menuRef} className="relative" onKeyDown={(e) => { if (e.key === 'Escape') closeMenu(true) }}>
-          <summary className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-2.5 font-medium text-brand sm:px-3"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>Menu</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#cbdcf1] bg-mist px-3 font-semibold text-brand transition-colors hover:border-brand hover:bg-[#eaf2fd]"><svg aria-hidden="true" className="shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h12" /></svg>Menu</summary>
           <nav aria-label="Main navigation" className="absolute top-full right-0 mt-3 max-h-[calc(100dvh-84px)] w-56 overflow-y-auto rounded-xl border border-line bg-white p-2 shadow-xl">{navLinks.map(([name, href]) => <a key={href} href={href} className="flex min-h-11 items-center rounded px-3 hover:bg-mist hover:text-brand" onClick={() => closeMenu(true)}>{name}</a>)}<button className={`${button} mt-1 w-full`} onClick={() => { closeMenu(true); openPlan() }}>Plan Your Trip <Arrow /></button></nav>
         </details>
       </div>
@@ -239,27 +300,13 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
         <ul className="mt-3 grid grid-cols-2 gap-3 border-b border-[#d9e5f4] py-4 text-sm font-medium sm:grid-cols-4 sm:divide-x sm:divide-[#d9e5f4]">{['Since 1989', 'Local Greek Experts', 'Tailor-made Itineraries', 'Personal Service'].map((item) => <li className="flex items-center justify-center gap-2 text-center" key={item}><span aria-hidden="true" className="text-brand">✧</span>{item}</li>)}</ul>
       </div>
       </div>
-      <section id="destinations" className="bg-linear-to-b from-mist to-white"><div className={`${frame} py-8 md:py-11`}>
-        <SecTitle kicker="FIND YOUR GREECE" title="Popular Destinations" action={<a className={outline} href={site + '/popular-destinations/'}>View all destinations <Arrow /></a>}>From ancient cities to sun-drenched islands, discover the places that make Greece unforgettable.</SecTitle>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{places.map(([name, tagline, photo]) => <article data-reveal className="min-w-0" key={name}>
-          <a href={name === 'Paros' ? site + '/discover-the-magic-of-the-cyclades-explore-greeces-most-beautiful-islands/' : `/tours?destination=${encodeURIComponent(name)}`} className={`${lift} group relative isolate flex min-h-39 flex-col justify-end overflow-hidden rounded-xl border border-[#d2e1f3] bg-[#153858] p-3 text-white sm:aspect-[1.45] sm:p-4 lg:min-h-50`}>
-            <Picture file={photo} className={`absolute inset-0 -z-20 size-full object-cover ${photoZoom}`} />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-[#071d36] from-0% via-[#081e36]/65 via-30% to-transparent to-72%" />
-            <div className="flex min-w-0 items-end justify-between gap-2">
-              <div className="min-w-0"><p className="text-xs leading-4 font-semibold text-white uppercase">{tagline}</p><h3 className="mt-1 text-[17px] leading-tight font-semibold min-[375px]:text-xl sm:text-2xl">{name}</h3></div>
-              <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-brand transition-transform motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:translate-x-0.5 sm:size-9"><Arrow /></span>
-            </div>
-          </a>
-        </article>)}</div>
+      <section id="destinations" aria-labelledby="destinations-title" className="bg-linear-to-b from-mist via-white to-white"><div className={`${frame} pt-8 pb-10 md:pt-12 md:pb-14`}>
+        <CollectionHeading id="destinations-title" eyebrow="FIND YOUR GREECE" title="Popular Destinations" description="From ancient cities to sun-drenched islands, discover the places that make Greece unforgettable." href={site + '/popular-destinations/'} action="View All Destinations" />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:gap-5">{places.map((place) => <DestinationCard place={place} key={place[0]} />)}</div>
       </div></section>
-      <section id="packages" className="border-y border-line bg-[#f6f7f9] py-8 md:py-10"><div className={frame}>
-        <SecTitle kicker="CURATED JOURNEYS" title="Featured Tours" action={<a className={outline} href="/tours">Explore all tours <Arrow /></a>}>Find your favourite way to experience Greece, from island journeys to local encounters.</SecTitle>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">{featured.map(([id, name, type, description]) => <article className={`${lift} flex min-w-0 flex-col gap-4 rounded-2xl border border-line bg-white p-4`} key={id}>
-          <a href={tourUrl(id)} aria-label={name} className="group relative block overflow-hidden rounded-lg"><Picture file={tours[id].pictures[0]} className={`h-48 w-full object-cover ${photoZoom}`} />{id === 1 && <span className="absolute top-3 left-3 flex min-h-8 items-center rounded-full bg-[#fee900] px-3 text-xs font-semibold text-ink">7 Days / 6 Nights</span>}</a>
-          <div className="flex flex-1 flex-col"><p className={badge}>{type}</p><h3 className="mt-3 text-base font-semibold [overflow-wrap:anywhere]">{name}</h3><p className="mt-2 mb-4 flex-1 leading-6 text-[#464c5e]">{description}</p>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-line pt-2"><p>{id === 1 ? <>From <strong className="text-lg">€1,200</strong></> : <strong>Price on inquiry</strong>}</p><a className={`${button} rounded-full font-semibold`} href={tourUrl(id)} aria-label={`View tour: ${name}`}>View tour <Arrow /></a></div>
-          </div>
-        </article>)}</div>
+      <section id="packages" aria-labelledby="featured-title" className="border-y border-[#dce7f4] bg-linear-to-b from-[#edf4fd] to-[#f7faff] py-9 md:py-13"><div className={frame}>
+        <CollectionHeading id="featured-title" eyebrow="CURATED JOURNEYS" title="Featured Tours" description="Find your favourite way to experience Greece, from island journeys to local encounters." href="/tours" action="Explore All Tours" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">{featured.map((entry) => <FeaturedTourCard entry={entry} key={entry[0]} />)}</div>
       </div></section>
       <section id="about" className={`${frame} grid gap-4 py-8 md:grid-cols-[1.08fr_1fr] md:py-11 lg:gap-5`}>
         <div data-reveal className="group relative min-h-62.5 overflow-hidden rounded-2xl bg-mist md:min-h-88"><Picture file="seretis-delphi.webp" alt="Ancient stone columns in the mountain landscape of Delphi" className={`absolute inset-0 size-full object-cover ${photoZoom}`} /><div className="absolute right-4 bottom-4 rounded-xl border border-[#fff4a1] bg-[#fee900] px-5 py-3 text-center text-[#172138] shadow-lg sm:right-5 sm:bottom-5"><strong className="block font-heading text-4xl leading-none">1989</strong><span className="mt-1 block text-sm font-medium">The year it began</span></div></div>
