@@ -233,13 +233,18 @@ function HelpForm() {
 }
 
 function TripCard() {
-  return <a className="relative isolate min-h-[370px] overflow-hidden rounded-xl bg-linear-to-t from-[#fcebd0] to-[#f1bb37] p-5 text-ink" href="https://customize.thomascook.in/">
-    <svg aria-hidden="true" viewBox="0 0 330 320" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-[68%] w-full text-brand">
-      <path d="M-12 101Q39 68 87 35M-12 270Q75 311 230 253" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="7 6" />
-      <path d="M2 15v2l7-2v5l-2 1.5V23l5-1 5 1v-1.5L15 20v-5l7 2v-2l-7-5V4c0-1.7-1.3-3-3-3s-3 1.3-3 3v6z" fill="currentColor" transform="translate(75 18) rotate(48 18 18) scale(1.55)" />
-    </svg>
-    <Photo name="trip-traveler.webp" alt="" className="absolute right-0 bottom-0 -z-10 h-[calc(100%-110px)] w-full object-contain object-right-bottom" />
-    <h2 className="max-w-58 text-xl font-semibold">Build your own trip in just 10 minutes!</h2><span className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3 font-medium">Read More <Icon name="arrow-narrow-up-right" sprite="icons" /></span>
+  return <a className="group relative isolate flex min-h-[420px] flex-col overflow-hidden rounded-xl bg-linear-to-t from-[#fcebd0] to-[#f1bb37] text-ink" href="https://customize.thomascook.in/">
+    <div className="relative z-10 px-5 pt-5 pb-2">
+      <h2 className="max-w-58 text-xl leading-snug font-semibold">Build your own trip in just 10 minutes!</h2>
+      <span className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3 font-medium transition-colors group-hover:text-brand">Read More <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 18 18 6M8 6h10v10" /></svg></span>
+    </div>
+    <div className="pointer-events-none relative min-h-[270px] flex-1">
+      <svg aria-hidden="true" viewBox="0 0 330 320" preserveAspectRatio="none" className="absolute inset-y-0 left-0 h-full w-full max-w-[500px] text-brand">
+        <path d="M-12 111Q32 77 95 37M-12 269Q75 309 239 245" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="7 6" />
+        <path d="M2 15v2l7-2v5l-2 1.5V23l5-1 5 1v-1.5L15 20v-5l7 2v-2l-7-5V4c0-1.7-1.3-3-3-3s-3 1.3-3 3v6z" fill="currentColor" transform="translate(83 20) rotate(48 18 18) scale(1.55)" />
+      </svg>
+      <Photo name="trip-traveler.webp" alt="" className="absolute right-[max(-13%,-56px)] bottom-0 h-full w-[135%] max-w-[540px] object-contain object-right-bottom" />
+    </div>
   </a>
 }
 
