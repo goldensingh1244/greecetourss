@@ -120,7 +120,6 @@ function Header() {
               </div>
             })}
           </nav>
-          <a href={site + '/MyAccount/my-bookings.html'} className="flex min-h-10 items-center gap-1 rounded-full border border-brand px-4 font-medium text-brand hover:bg-mist">Login <Icon name="log-in" sprite="icons" /></a>
         </div>
       </div>
     </header>
