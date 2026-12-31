@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { email, site, tours, whatsapp } from './greece'
+import { address, email, maps, mobile, office, site, tours, whatsapp } from './greece'
 
 const frame = 'mx-auto w-full max-w-[1320px] px-3 min-[1200px]:max-[1438px]:max-w-[1140px]'
 const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white transition-colors hover:bg-[#fee900] hover:text-ink'
@@ -58,6 +58,65 @@ function Picture({ file, alt = '', className = '', eager = false }: { file: stri
 
 function Wordmark() {
   return <span className="inline-grid shrink-0 text-center"><span className="text-xl leading-tight font-semibold text-brand">GreeceTours.com</span><span className="mt-0.5 text-xs font-semibold tracking-[.16em] text-[#565e73]">SERETIS TRAVEL</span></span>
+}
+
+function GreeceSkyline() {
+  return <svg aria-hidden="true" className="pointer-events-none absolute right-0 bottom-0 -z-10 hidden h-[95%] w-[45%] text-[#24446f] md:block" viewBox="0 0 560 240" preserveAspectRatio="xMaxYMax meet" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+    <path d="M8 228c48-19 108-19 164 0s132 16 178-3 126-19 210 1M0 237c50-13 96-11 144 3m224-2c62-12 128-13 192 0" />
+    <path d="M24 216v-61h110v74M19 155l60-30 60 30H19Zm14 5h91M66 216v-33a13 13 0 0 1 26 0v37M42 173v14m73-14v14M109 132V97h66v135m-62-135 28-22 39 22m-38-8v-9m1 32v18m17-18v18" />
+    <path d="M202 232V105h120v129m-128-129h136L262 61l-68 44Zm15 7h107M223 105V90m77 15V90M260 83h5m-31 149v-61a28 28 0 0 1 56 0v61m-75-106v43m94-43v43M323 232h58V132h-59m24 20v36m15-36v36" />
+    <path d="M224 67a38 38 0 0 1 38-38 38 38 0 0 1 38 38M262 29V10m-8 8h16" />
+    <path d="M390 219v-74h157v80m-162-80h168l-84-36-84 36Zm14 8h140m-133 9v49m23-49v49m23-49v49m23-49v49m23-49v49m23-49v49m14 1H395m-7 7h159m-167 8h174" />
+  </svg>
+}
+
+function HomeFooter({ openCookies, openPlan }: { openCookies: () => void; openPlan: () => void }) {
+  const [subscribed, setSubscribed] = useState(false)
+  const links = [
+    { title: 'Explore Greece', links: [['Destinations', '#destinations'], ['Tours', '/tours'], ['Travel journal', '#journal'], ['Signature tour', tourUrl(1)]] },
+    { title: 'Seretis Travel', links: [['About Us', '#about'], ['Services', '#services'], ['Terms & Conditions', site + '/terms-conditions/']] },
+  ]
+  return <footer className="bg-mist text-ink">
+    <div className="bg-linear-to-b from-white from-50% to-mist to-50%">
+      <div className={frame}>
+        <section aria-labelledby="newsletter-home-title" className="relative isolate overflow-hidden rounded-2xl bg-[#0b2348] p-5 text-white shadow-lg sm:p-8 lg:px-10 lg:py-9">
+          <GreeceSkyline />
+          <h2 id="newsletter-home-title" className="text-2xl font-semibold sm:text-3xl">Stay in the Loop!</h2>
+          <p className="mt-2 max-w-[540px] leading-6 text-[#e0eafa]">Get Greece travel ideas, destination guides, and special offers from our local team.</p>
+          <form className="mt-5 grid max-w-[530px] gap-2 rounded-xl bg-[#184995] p-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:rounded-full" onSubmit={(e) => { e.preventDefault(); setSubscribed(true) }}>
+            <input name="email" type="email" required autoComplete="email" aria-label="Email address for newsletter" placeholder="Enter your email" className="min-h-11 min-w-0 w-full rounded-lg bg-transparent px-4 text-white placeholder:text-[#e0eafa] sm:rounded-full" onChange={() => setSubscribed(false)} />
+            <button className="min-h-11 rounded-lg bg-[#fee900] px-6 font-semibold text-ink hover:bg-white sm:rounded-full">Subscribe</button>
+          </form>
+          <p className="mt-3 text-[#e0eafa]" role="status">{subscribed ? 'Preview only — no subscription was created.' : 'Preview only. Your email isn’t sent or stored.'}</p>
+        </section>
+      </div>
+    </div>
+    <div className={`${frame} pt-8 pb-4 md:pt-10`}>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-7 pb-7 sm:gap-x-8 lg:grid-cols-[minmax(0,1.35fr)_1fr_1fr_minmax(0,1.45fr)]">
+        <div className="col-span-full lg:col-span-1">
+          <a className="inline-flex min-h-11 items-center" href="#home"><Wordmark /></a>
+          <p className="mt-3 max-w-xs leading-6 text-[#464c5e]">Personalised journeys from local Greek travel specialists, based in Athens since 1989.</p>
+          <button className={`${outline} mt-3`} onClick={openPlan}>Plan Your Trip <Arrow /></button>
+        </div>
+        {links.map(({ title, links }) => <nav key={title} aria-label={title}>
+          <h2 className="mb-1 font-semibold">{title}</h2>
+          {links.map(([label, href]) => <a className="flex min-h-11 items-center text-[#464c5e] hover:text-brand hover:underline" key={label} href={href}>{label}</a>)}
+        </nav>)}
+        <div className="col-span-full min-w-0 rounded-xl border border-[#d6e4f3] bg-white p-4 lg:col-span-1">
+          <h2 className="font-semibold">Contact our Athens team</h2>
+          <address className="not-italic">
+            <div className="mt-1 flex flex-wrap gap-x-3"><a className="inline-flex min-h-11 items-center font-medium text-brand hover:underline" href="tel:+302103251295">{office}</a><a className="inline-flex min-h-11 items-center font-medium text-brand hover:underline" href={`mailto:${email}`}>{email}</a></div>
+            <a className="inline-flex min-h-11 items-center leading-6 text-[#464c5e] hover:text-brand hover:underline" href={maps}>{address}</a>
+          </address>
+          <a className="mt-1 inline-flex min-h-11 items-center gap-2 font-medium text-brand hover:underline" href={whatsapp}>WhatsApp {mobile} <Arrow /></a>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-5 border-t border-line pt-3 text-[#464c5e]">
+        <p>© {new Date().getFullYear()} GreeceTours.com · Seretis Travel</p>
+        <div className="flex flex-wrap items-center gap-x-5"><button className="min-h-11 text-brand hover:underline" onClick={openCookies}>Cookie preferences</button><a className="inline-flex min-h-11 items-center gap-2 text-brand hover:underline" href="#home">Back to top <Arrow up /></a></div>
+      </div>
+    </div>
+  </footer>
 }
 
 function SecTitle({ kicker, title, children, action }: { kicker: string; title: string; children?: ReactNode; action?: ReactNode }) {
@@ -129,15 +188,15 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
     </header>
     <main id="main" tabIndex={-1}>
       <section className="relative isolate flex min-h-[345px] items-center overflow-hidden bg-[#35475b] text-white md:mt-2 md:min-h-[410px]">
-        <Picture file="seretis-hero.webp" alt="Sunset over Santorini’s blue-domed churches and the Aegean caldera" eager className="absolute inset-0 -z-20 size-full object-cover object-[61%_50%]" />
-        <div className="absolute inset-0 -z-10 bg-black/60" />
-        <div className={`${frame} py-10 pb-16 text-center`}>
+        <Picture file="seretis-hero.webp" alt="Sunset over Santorini’s blue-domed churches and the Aegean caldera" eager className="absolute inset-0 -z-20 size-full object-cover object-[62%_48%]" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_48%,#0b2035b8_0%,#0b20358f_35%,#0b203529_69%,transparent_92%)] md:bg-[radial-gradient(ellipse_at_50%_46%,#0b2035bd_0%,#0b203578_36%,#0b20351a_62%,transparent_82%)]" />
+        <div className={`${frame} py-10 pb-16 text-center [text-shadow:0_2px_10px_#0b2035bd]`}>
           <p className="text-sm leading-5 font-semibold text-white">GREEK TRAVEL SPECIALISTS SINCE 1989</p>
           <h1 className="mt-3 font-heading text-[clamp(2rem,5vw,3.5rem)] leading-tight font-semibold">Discover Greece, Your Way.</h1>
           <p className="mx-auto mt-3 max-w-[620px] text-base leading-7">Explore extraordinary islands, ancient wonders and unforgettable journeys with Greece travel experts since 1989.</p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3"><a href="#destinations" className={yellow}>Explore Greece <Arrow /></a><a href="/tours" className={button}>Browse Tours</a></div>
+          <div className="mt-5 flex flex-wrap justify-center gap-3 [text-shadow:none]"><a href="#destinations" className={yellow}>Explore Greece <Arrow /></a><a href="/tours" className={button}>Browse Tours</a></div>
         </div>
-        <span className="absolute right-3 bottom-3 flex items-center gap-2 rounded-lg bg-black/75 px-3 py-1.5 text-sm md:right-5 md:bottom-11"><span aria-hidden="true" className="text-[#fee900]">◈</span> Oia, Santorini</span>
+        <span className="absolute right-3 bottom-3 flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-brand shadow-sm md:right-5 md:bottom-11"><span aria-hidden="true">◈</span> Oia, Santorini</span>
       </section>
       <div className={`${frame} relative z-10 pt-4 md:-mt-7 md:pt-0`}>
         <section aria-labelledby="finder-title" className="rounded-xl border border-line bg-white p-4 shadow-lg sm:p-5">
@@ -150,10 +209,12 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
       </div>
       <section id="destinations" className={`${frame} py-8 md:py-10`}>
         <SecTitle kicker="FIND YOUR GREECE" title="Popular Destinations" action={<a className={outline} href={site + '/popular-destinations/'}>View all destinations <Arrow /></a>}>From ancient cities to sun-drenched islands, discover the places that make Greece unforgettable.</SecTitle>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{places.map(([name, tagline, photo]) => <a href={name === 'Paros' ? site + '/discover-the-magic-of-the-cyclades-explore-greeces-most-beautiful-islands/' : `/tours?destination=${encodeURIComponent(name)}`} key={name} className="group relative isolate flex aspect-[4/4.4] items-end overflow-hidden rounded-xl bg-[#35475b] p-3 text-white sm:aspect-[4/3.35] sm:p-4">
-          <Picture file={photo} className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
-          <span className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/65 to-transparent" />
-          <div className="flex w-full items-end justify-between gap-1"><div><p className="text-xs font-semibold uppercase">{tagline}</p><h3 className="mt-1 text-lg font-semibold sm:text-2xl">{name}</h3></div><span className="hidden sm:block"><Arrow /></span></div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{places.map(([name, tagline, photo]) => <a href={name === 'Paros' ? site + '/discover-the-magic-of-the-cyclades-explore-greeces-most-beautiful-islands/' : `/tours?destination=${encodeURIComponent(name)}`} key={name} className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-white transition-shadow hover:border-brand/50 hover:shadow-md">
+          <div className="aspect-[4/3] overflow-hidden bg-mist"><Picture file={photo} className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /></div>
+          <div className="flex flex-1 items-center justify-between gap-2 bg-white p-3 transition-colors group-hover:bg-mist sm:px-4">
+            <div className="min-w-0"><p className="text-xs leading-4 font-semibold text-brand uppercase sm:tracking-wide">{tagline}</p><h3 className="mt-1 text-lg leading-tight font-semibold sm:text-2xl">{name}</h3></div>
+            <span className="hidden size-8 shrink-0 place-items-center rounded-full bg-mist text-brand sm:grid"><Arrow /></span>
+          </div>
         </a>)}</div>
       </section>
       <section id="packages" className="border-y border-line bg-[#f6f7f9] py-8 md:py-10"><div className={frame}>
@@ -180,22 +241,12 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
         <SecTitle kicker="THE TRAVEL JOURNAL" title="A little Greek inspiration" action={<a href={site + '/blog/'} className={outline}>Read the journal <Arrow /></a>} />
         <div className="grid gap-4 md:grid-cols-3">{stories.map(([category, title, photo], i) => <article key={title} className="overflow-hidden rounded-xl border border-line bg-white"><Picture file={photo} className="aspect-[2/1] w-full object-cover" /><div className="p-4"><p className={badge}>{category}</p><h3 className="mt-2 text-base font-semibold">{title}</h3><button className="mt-2 inline-flex min-h-11 items-center gap-2 font-medium text-brand hover:underline" onClick={() => setStory(i)} aria-label={`Read story: ${title}`}>Read story <Arrow /></button></div></article>)}</div>
       </section>
-      <div className={`${frame} pb-8`}><section className="relative isolate overflow-hidden rounded-2xl bg-brand px-5 py-8 text-center text-white sm:py-10">
-        <Picture file="seretis-coast.webp" alt="Clear blue water and white volcanic rock in Milos" className="absolute inset-0 -z-20 size-full object-cover" /><div className="absolute inset-0 -z-10 bg-linear-[225deg,#123a75e6,#0b3265ed]" />
-        <p className="text-sm font-semibold">YOUR NEXT CHAPTER</p><h2 className="mt-2 text-2xl font-semibold sm:text-3xl">Let’s plan your Greece.</h2><p className="mx-auto mt-2 mb-4 max-w-lg leading-6">A favourite island, a special occasion, or simply a place you’ve always wanted to see.</p>{planButton('Plan Your Trip', yellow)}
+      <div className={`${frame} pb-8 md:pb-10`}><section className="grid overflow-hidden rounded-2xl border border-[#d6e4f3] bg-mist md:grid-cols-[1fr_1.12fr]">
+        <div className="flex flex-col items-start justify-center p-5 sm:p-8 lg:px-10 lg:py-9"><p className={eyebrow}>YOUR NEXT CHAPTER</p><h2 className={`${heading} mt-2`}>Let’s plan your Greece.</h2><p className="mt-2 mb-5 max-w-md leading-6 text-[#464c5e]">A favourite island, a special occasion, or simply a place you’ve always wanted to see.</p>{planButton('Plan Your Trip')}</div>
+        <div className="min-h-40 md:relative"><Picture file="seretis-coast.webp" alt="Clear blue water and white volcanic rock in Milos" className="aspect-[2.3] w-full object-cover md:absolute md:inset-0 md:size-full" /></div>
       </section></div>
     </main>
-    <footer className="bg-[#f6f7f9] text-ink"><div className={`${frame} py-8`}>
-      <div className="grid grid-cols-2 gap-6 pb-7 sm:grid-cols-4 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-        <div className="col-span-2 sm:col-span-1"><a className="inline-flex min-h-11 items-center" href="#home"><Wordmark /></a><p className="mt-3 max-w-xs leading-6 text-[#464c5e]">Expertly crafted journeys and personalised travel in Greece. Seretis Travel, since 1989.</p></div>
-        {[
-          ['Greece', [['Explore', '#main'], ['Destinations', '#destinations'], ['Tours', '/tours'], ['Travel journal', '#journal']]],
-          ['Seretis Travel', [['About Us', '#about'], ['Services', '#services'], ['Contact', `mailto:${email}`]]],
-          ['Your Greece', [['Signature tour', tourUrl(1)], ['WhatsApp', whatsapp]]],
-        ].map(([title, links]) => <div key={String(title)}><h2 className="font-semibold">{title}</h2>{title === 'Your Greece' && <button className="flex min-h-11 items-center text-brand hover:underline" onClick={() => { setPlan(true); setReview(false) }}>Plan Your Trip</button>}{(links as string[][]).map(([label, href]) => <a className="flex min-h-11 items-center text-[#464c5e] hover:text-brand hover:underline" key={label} href={href}>{label}</a>)}</div>)}
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-5 border-t border-line pt-4"><p>© {new Date().getFullYear()} GreeceTours.com · Seretis Travel</p><button className="min-h-11 text-brand hover:underline" onClick={openCookies}>Cookie preferences</button><a className="inline-flex min-h-11 items-center gap-2 text-brand hover:underline" href="#home">Back to top <Arrow up /></a></div>
-    </div></footer>
+    <HomeFooter openCookies={openCookies} openPlan={() => { setPlan(true); setReview(false) }} />
     {plan && <Popup title="Plan Your Trip" close={() => setPlan(false)}>
       <p className="mb-4 leading-6">Build a trip outline. Nothing is sent or booked in this preview.</p>
       <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); setReview(true) }}>
