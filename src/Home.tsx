@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import TravelIcon, { type TravelIconName } from './TravelIcon'
 import { address, email, maps, mobile, money, office, site, tours, whatsapp } from './greece'
 
 const frame = 'mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8'
@@ -51,7 +52,11 @@ const stories = [
 ] as const
 
 function Arrow({ up = false }: { up?: boolean }) {
-  return <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{up ? <path d="M12 20V4m-6 6 6-6 6 6" /> : <path d="M4 12h15m-6-6 6 6-6 6" />}</svg>
+  return <TravelIcon name={up ? 'arrow-up' : 'arrow-right'} size={17} />
+}
+
+function FieldLabel({ icon, children }: { icon: TravelIconName; children: ReactNode }) {
+  return <span className="flex items-center gap-2"><TravelIcon name={icon} size={16} className="text-brand" />{children}</span>
 }
 
 function Picture({ file, alt = '', className = '', eager = false, mobileFile, editorial }: { file: string; alt?: string; className?: string; eager?: boolean; mobileFile?: string; editorial?: 'destination' | 'tour' }) {
@@ -106,7 +111,7 @@ function FeaturedTourCard({ entry: [id, name, category, description, photo, alt]
         <Picture file={photo} editorial="tour" alt={alt} className={`size-full object-cover ${photoZoom}`} />
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#0a244a]/24 to-transparent to-60%" />
         <span className={`absolute top-3 left-3 inline-flex max-w-[calc(100%-24px)] items-center gap-2 rounded-full px-3 py-2 text-xs leading-4 font-semibold shadow-sm sm:top-4 sm:left-4 ${id === 1 ? 'bg-[#fee900] text-[#172138]' : 'bg-white text-[#173558]'}`}>
-          <svg aria-hidden="true" className="shrink-0" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="10" cy="10" r="7.5" /><path d="M10 6v4l2.5 1.5" /></svg>{tour.duration}
+          <TravelIcon name="clock" size={15} />{tour.duration}
         </span>
       </a>
       <div className="flex flex-1 flex-col px-4 pt-4 pb-4 sm:px-5 sm:pt-5">
@@ -150,7 +155,10 @@ function HomeFooter({ openCookies, openPlan }: { openCookies: () => void; openPl
           <h2 id="newsletter-home-title" className="text-2xl font-semibold sm:text-3xl">Stay in the Loop!</h2>
           <p className="mt-2 max-w-[540px] leading-6 text-[#e0eafa]">Get Greece travel ideas, destination guides, and special offers from our local team.</p>
           <form className="mt-5 grid max-w-[530px] gap-2 rounded-xl bg-[#184995] p-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:rounded-full" onSubmit={(e) => { e.preventDefault(); setSubscribed(true) }}>
-            <input name="email" type="email" required autoComplete="email" aria-label="Email address for newsletter" placeholder="Enter your email" className="min-h-11 min-w-0 w-full rounded-lg bg-transparent px-4 text-white placeholder:text-[#e0eafa] sm:rounded-full" onChange={() => setSubscribed(false)} />
+            <div className="relative min-w-0">
+              <TravelIcon name="mail" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#e0eafa]" />
+              <input name="email" type="email" required autoComplete="email" aria-label="Email address for newsletter" placeholder="Enter your email" className="min-h-11 w-full min-w-0 rounded-lg bg-transparent pr-4 pl-11 text-white placeholder:text-[#e0eafa] sm:rounded-full" onChange={() => setSubscribed(false)} />
+            </div>
             <button className="min-h-11 rounded-lg bg-[#fee900] px-6 font-semibold text-ink hover:bg-white sm:rounded-full">Subscribe</button>
           </form>
           <p className="mt-3 text-[#e0eafa]" role="status">{subscribed ? 'Preview only — no subscription was created.' : 'Preview only. Your email isn’t sent or stored.'}</p>
@@ -171,10 +179,10 @@ function HomeFooter({ openCookies, openPlan }: { openCookies: () => void; openPl
         <div className="col-span-full min-w-0 rounded-xl border border-[#d6e4f3] bg-white p-4 lg:col-span-1">
           <h2 className="font-semibold">Contact our Athens team</h2>
           <address className="not-italic">
-            <div className="mt-1 flex flex-wrap gap-x-3"><a className="inline-flex min-h-11 items-center font-medium text-brand hover:underline" href="tel:+302103251295">{office}</a><a className="inline-flex min-h-11 items-center font-medium text-brand hover:underline" href={`mailto:${email}`}>{email}</a></div>
-            <a className="inline-flex min-h-11 items-center leading-6 text-[#464c5e] hover:text-brand hover:underline" href={maps}>{address}</a>
+            <div className="mt-1 flex flex-wrap gap-x-3"><a className="inline-flex min-h-11 items-center gap-2 font-medium text-brand hover:underline" href="tel:+302103251295"><TravelIcon name="phone" size={16} />{office}</a><a className="inline-flex min-h-11 min-w-0 items-center gap-2 font-medium text-brand hover:underline" href={`mailto:${email}`}><TravelIcon name="mail" size={16} /><span className="[overflow-wrap:anywhere]">{email}</span></a></div>
+            <a className="flex min-h-11 gap-2 py-2 leading-6 text-[#464c5e] hover:text-brand hover:underline" href={maps}><TravelIcon name="pin" size={16} className="mt-1 text-brand" /><span>{address}</span></a>
           </address>
-          <a className="mt-1 inline-flex min-h-11 items-center gap-2 font-medium text-brand hover:underline" href={whatsapp}>WhatsApp {mobile} <Arrow /></a>
+          <a className="mt-1 inline-flex min-h-11 items-center gap-2 font-medium text-brand hover:underline" href={whatsapp}><TravelIcon name="message" size={16} /><span>WhatsApp {mobile}</span></a>
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-5 border-t border-line pt-3 text-[#464c5e]">
@@ -193,7 +201,7 @@ function Popup({ title, children, close }: { title: string; children: ReactNode;
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { const element = ref.current; element?.showModal(); return () => element?.close() }, [])
   return <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); close() }} className="fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-24px)] max-w-xl overflow-auto rounded-2xl border border-line bg-white p-4 text-ink shadow-xl backdrop:bg-black/50 sm:p-6">
-    <div className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-2"><h2 className="text-lg font-semibold">{title}</h2><button type="button" className="grid min-h-11 min-w-11 place-items-center rounded-full text-lg hover:bg-mist" aria-label="Close dialog" onClick={close}>×</button></div>
+    <div className="mb-4 flex items-center justify-between gap-2 border-b border-line pb-2"><h2 className="text-lg font-semibold">{title}</h2><button type="button" className="grid min-h-11 min-w-11 place-items-center rounded-full text-brand hover:bg-mist" aria-label="Close dialog" onClick={close}><TravelIcon name="x" size={20} /></button></div>
     {children}
   </dialog>
 }
@@ -202,7 +210,14 @@ const localDate = () => {
   const now = new Date()
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
-const navLinks = [['Home', '#home'], ['Destinations', '#destinations'], ['Tours', '#packages'], ['Services', '#services'], ['About Us', '#about'], ['Blog', '#journal']]
+const navLinks = [
+  ['Home', '#home', 'home'], ['Destinations', '#destinations', 'pin'], ['Tours', '#packages', 'compass'],
+  ['Services', '#services', 'suitcase'], ['About Us', '#about', 'info'], ['Blog', '#journal', 'journal'],
+] as const satisfies readonly (readonly [string, string, TravelIconName])[]
+const trustItems = [
+  ['Since 1989', 'calendar'], ['Local Greek Experts', 'shield'],
+  ['Tailor-made Itineraries', 'route'], ['Personal Service', 'message'],
+] as const
 const tourUrl = (id: number) => `/tours/${tours[id].slug}`
 const experienceLabels: Record<string, string> = { journeys: 'Multi-day journeys', day: 'Day trips', local: 'Local experiences' }
 
@@ -246,16 +261,16 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
     location.assign(`/tours?${values}`)
   }
   const choiceFields = (prefix: string) => <>
-    <label htmlFor={`${prefix}-destination`} className="grid min-w-0 gap-1.5 font-semibold">Destination
+    <label htmlFor={`${prefix}-destination`} className="grid min-w-0 gap-1.5 font-semibold"><FieldLabel icon="pin">Destination</FieldLabel>
       <select className={field} id={`${prefix}-destination`} value={destination} onChange={(e) => { setDestination(e.target.value); setReview(false) }}><option value="">Where to?</option>{places.map(([name]) => <option key={name}>{name}</option>)}</select>
     </label>
-    <label htmlFor={`${prefix}-date`} className="grid min-w-0 gap-1.5 font-semibold">Travel date
+    <label htmlFor={`${prefix}-date`} className="grid min-w-0 gap-1.5 font-semibold"><FieldLabel icon="calendar">Travel date</FieldLabel>
       <input className={`${field} block`} id={`${prefix}-date`} type="date" min={localDate()} value={date} onChange={(e) => { setDate(e.target.value); setReview(false) }} />
     </label>
-    <label htmlFor={`${prefix}-travellers`} className="grid min-w-0 gap-1.5 font-semibold">Travellers
+    <label htmlFor={`${prefix}-travellers`} className="grid min-w-0 gap-1.5 font-semibold"><FieldLabel icon="users">Travellers</FieldLabel>
       <select className={field} id={`${prefix}-travellers`} value={travellers} onChange={(e) => { setTravellers(e.target.value); setReview(false) }}>{Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1} {i === 0 ? 'traveller' : 'travellers'}</option>)}</select>
     </label>
-    <label htmlFor={`${prefix}-type`} className="grid min-w-0 gap-1.5 font-semibold">Tour type
+    <label htmlFor={`${prefix}-type`} className="grid min-w-0 gap-1.5 font-semibold"><FieldLabel icon="compass">Tour type</FieldLabel>
       <select className={field} id={`${prefix}-type`} value={experience} onChange={(e) => { setExperience(e.target.value); setReview(false) }}><option value="">All experiences</option>{Object.entries(experienceLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select>
     </label>
   </>
@@ -265,9 +280,9 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
       <div className="mx-auto max-w-[1504px] rounded-2xl border border-white/90 bg-white/95 px-3 shadow-[0_5px_24px_#15385819] supports-backdrop-filter:backdrop-blur-sm sm:px-5">
       <div className="flex min-h-14 items-center justify-between gap-2.5 min-[1100px]:hidden">
         <a href="#home" className="inline-flex min-h-11 items-center" aria-label="GreeceTours.com home"><Wordmark /></a>
-        <details ref={menuRef} className="relative" onKeyDown={(e) => { if (e.key === 'Escape') closeMenu(true) }}>
-          <summary className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#cbdcf1] bg-mist px-3 font-semibold text-brand transition-colors hover:border-brand hover:bg-[#eaf2fd]"><svg aria-hidden="true" className="shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h12" /></svg>Menu</summary>
-          <nav aria-label="Main navigation" className="absolute top-full right-0 mt-3 max-h-[calc(100dvh-84px)] w-56 overflow-y-auto rounded-xl border border-line bg-white p-2 shadow-xl">{navLinks.map(([name, href]) => <a key={href} href={href} className="flex min-h-11 items-center rounded px-3 hover:bg-mist hover:text-brand" onClick={() => closeMenu(true)}>{name}</a>)}<button className={`${button} mt-1 w-full`} onClick={() => { closeMenu(true); openPlan() }}>Plan Your Trip <Arrow /></button></nav>
+        <details ref={menuRef} className="group relative" onKeyDown={(e) => { if (e.key === 'Escape') closeMenu(true) }}>
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#cbdcf1] bg-mist px-3 font-semibold text-brand transition-colors hover:border-brand hover:bg-[#eaf2fd]"><TravelIcon name="menu" size={17} className="group-open:hidden" /><TravelIcon name="x" size={17} className="hidden group-open:block" />Menu</summary>
+          <nav aria-label="Main navigation" className="absolute top-full right-0 mt-3 max-h-[calc(100dvh-84px)] w-56 overflow-y-auto rounded-xl border border-line bg-white p-2 shadow-xl">{navLinks.map(([name, href, icon]) => <a key={href} href={href} className="flex min-h-11 items-center gap-3 rounded px-3 hover:bg-mist hover:text-brand" onClick={() => closeMenu(true)}><TravelIcon name={icon} size={17} className="text-brand" />{name}</a>)}<button className={`${button} mt-1 w-full`} onClick={() => { closeMenu(true); openPlan() }}>Plan Your Trip <Arrow /></button></nav>
         </details>
       </div>
       <nav aria-label="Main navigation" className="hidden min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-5 min-[1100px]:grid">
@@ -287,17 +302,17 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
           <p className="mt-4 max-w-[510px] text-base leading-7 text-white motion-safe:animate-travel-enter [animation-delay:170ms]">Explore extraordinary islands, ancient wonders and unforgettable journeys with Greece travel experts since 1989.</p>
           <div className="mt-6 flex flex-wrap gap-3 motion-safe:animate-travel-enter [animation-delay:250ms]"><a href="#destinations" className={yellow}>Explore Greece <Arrow /></a><a href="/tours" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/80 bg-[#112e55]/60 px-5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-brand">Browse Tours</a></div>
         </div>
-        <span className="absolute right-4 bottom-[50px] flex items-center gap-2 rounded-full border border-white/45 bg-[#103361]/85 px-3 py-1.5 text-sm font-medium text-white shadow-sm motion-safe:animate-travel-enter [animation-delay:340ms] sm:right-8 sm:bottom-[62px]"><span aria-hidden="true" className="text-[#fee900]">◈</span> Oia, Santorini</span>
+        <span className="absolute right-4 bottom-[50px] flex items-center gap-2 rounded-full border border-white/45 bg-[#103361]/85 px-3 py-1.5 text-sm font-medium text-white shadow-sm motion-safe:animate-travel-enter [animation-delay:340ms] sm:right-8 sm:bottom-[62px]"><TravelIcon name="pin" size={16} className="text-[#fee900]" />Oia, Santorini</span>
       </section>
       <div className="relative z-10 -mt-8 bg-linear-to-b from-transparent from-8% to-mist to-64% sm:-mt-11">
       <div className={frame}>
         <section aria-labelledby="finder-title" className="rounded-2xl border border-white bg-white p-4 shadow-[0_12px_35px_-9px_#13366738] sm:px-6 sm:py-5">
           <h2 id="finder-title" className="mb-3 text-xl font-semibold text-[#172138] sm:text-[22px]">Find your Greek escape</h2>
           <form className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-4" onSubmit={(e) => { e.preventDefault(); findTours() }}>
-            {choiceFields('finder')}<button className={`${button} sm:col-span-2 lg:col-span-1 lg:min-w-[145px]`}>Find Tours <Arrow /></button>
+            {choiceFields('finder')}<button className={`${button} sm:col-span-2 lg:col-span-1 lg:min-w-[145px]`}><TravelIcon name="search" size={17} />Find Tours</button>
           </form>
         </section>
-        <ul className="mt-3 grid grid-cols-2 gap-3 border-b border-[#d9e5f4] py-4 text-sm font-medium sm:grid-cols-4 sm:divide-x sm:divide-[#d9e5f4]">{['Since 1989', 'Local Greek Experts', 'Tailor-made Itineraries', 'Personal Service'].map((item) => <li className="flex items-center justify-center gap-2 text-center" key={item}><span aria-hidden="true" className="text-brand">✧</span>{item}</li>)}</ul>
+        <ul className="mt-3 grid grid-cols-2 gap-3 border-b border-[#d9e5f4] py-4 text-sm font-medium sm:grid-cols-4 sm:divide-x sm:divide-[#d9e5f4]">{trustItems.map(([label, icon]) => <li className="flex min-w-0 items-center justify-center gap-2 text-center" key={label}><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e5effc] text-brand sm:size-8"><TravelIcon name={icon} size={16} /></span><span>{label}</span></li>)}</ul>
       </div>
       </div>
       <section id="destinations" aria-labelledby="destinations-title" className="bg-linear-to-b from-mist via-white to-white"><div className={`${frame} pt-8 pb-10 md:pt-12 md:pb-14`}>
