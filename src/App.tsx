@@ -38,7 +38,7 @@ const cardInfo = [
   { days: 8, pictures: ['listing-paris.webp', 'blog-4.webp', 'switzerland.avif'], route: ['1N Amsterdam', '1N Brussels', '2N Paris', '3N Zurich'], places: ['Netherlands', 'Belgium', 'France', 'Switzerland'], rating: 4.2, reviews: '1.4k', original: 254118, saving: 14, tier: 'Standard', kind: 'Group Tour', tags: ['Most Booked'] },
   { days: 11, pictures: ['listing-swiss.webp', 'switzerland.avif', 'italy.avif', 'france.avif'], route: ['3N Paris', '1N Geneva', '2N Zurich', '1N Seefeld', '1N Vicenza', '2N Chianciano Terme'], places: ['France', 'Switzerland', 'Austria', 'Italy'], rating: 4.1, reviews: '1.5k', original: 344372, saving: 10, tier: 'Value', kind: 'Group Tour', tags: ['Recommended'] },
   { days: 15, pictures: ['listing-london.webp', 'italy.avif', 'france.avif', 'switzerland.avif'], route: ['2N London', '1N Amsterdam', '1N Rotterdam', '2N Paris', '3N Basel', '2N Seefeld', '1N Vicenza', '2N Italy'], places: ['United Kingdom', 'France', 'Netherlands', 'Switzerland', 'Austria', 'Italy'], rating: 4.1, reviews: '1.3k', original: 435538, saving: 8, tier: 'Value', kind: 'Customized Tour', tags: ['Most Booked'] },
-  { days: 7, pictures: ['banner.jpg', 'switzerland.avif'], route: ['2N Prague', '2N Vienna', '2N Budapest'], places: ['Czech Republic', 'Austria', 'Hungary'], rating: 4.5, reviews: '174', original: 201700, saving: 8, tier: 'Standard', kind: 'Group Tour', tags: ['Recommended'] },
+  { days: 7, pictures: ['banner.jpg', 'switzerland.avif'], route: ['1N Vienna', '2N Budapest', '1N Bratislava', '2N Prague'], places: ['Austria', 'Hungary', 'Slovakia', 'Czech Republic'], rating: 4.5, reviews: '174', original: 220561, saving: 16, tier: 'Standard', kind: 'Group Tour', tags: ['Recommended'] },
   { days: 13, pictures: ['cruise.avif', 'france.avif'], route: ['London', 'Southampton', '3N Queen Mary Cruise', 'Edinburgh'], places: ['United Kingdom'], rating: 4.6, reviews: '125', original: 401600, saving: 9, tier: 'Premium', kind: 'Group Tour', tags: ['Cruise Stay Free'] },
 ]
 const tours = reference.tours.map((p, id) => ({
@@ -52,7 +52,10 @@ type Tour = typeof tours[number]
 const europeDetailPath = '/holidays/international-tour-packages/europe-tour-packages/europe-for-all-summer-2027'
 const europeDetailHref = `${europeDetailPath}?pkgId=PKG015619&packageClassId=0&destination=PKG015619_europe__1&destTag=Belgium&isNewPdp=true`
 const officialEuropeHref = site + europeDetailHref
-const tourDetailsHref = (tour: Tour) => tour.id === 0 ? europeDetailHref : tour.url
+const eastDetailPath = '/holidays/international-tour-packages/europe-tour-packages/east-european-dhamaka-summer-2027'
+const eastDetailHref = `${eastDetailPath}?pkgId=PKG015735&packageClassId=0&isNewPdp=true`
+const officialEastHref = site + eastDetailHref
+const tourDetailsHref = (tour: Tour) => tour.id === 0 ? europeDetailHref : tour.id === 3 ? eastDetailHref : tour.url
 type Selections = Record<string, string[]>
 type Bounds = [number, number]
 const limits: { nights: Bounds; price: Bounds } = { nights: [6, 14], price: [185600, 400500] }
@@ -367,8 +370,108 @@ function EuropePackageDetail() {
   </>
 }
 
+type DayDetail = { title: string; hotel?: string; visits?: string[]; meals?: string; transfer?: string }
+const eastDays: DayDetail[] = [
+  { title: 'Day 1 details on Thomas Cook' },
+  { title: 'Vienna to Budapest', meals: 'Breakfast, Dinner', transfer: 'Vienna to Budapest transfers by Coach' },
+  { title: 'Guided City Tour Of Budapest – See The Basilica Esztergom – Visit Szentendre', hotel: 'Hotel Ibis Budapest Citysouth / Ibis Budapest Stadium / Ibis Styles Budapest Citywest or similar in Budapest', visits: ['Guided city tour of Budapest.', 'See the Basilica Esztergom.', 'Visit Szentendre.'], meals: 'Breakfast, Dinner' },
+  { title: 'Onto Bratislava – Orientation Tour Of Bratislava', hotel: 'Hotel Bratislava / Vienna House or similar in Bratislava', visits: ['Orientation tour of Bratislava.'], meals: 'Breakfast, Dinner', transfer: 'Budapest to Bratislava transfers by Coach' },
+  { title: 'Guided Tour Of Cesky Krumlov – Onto Prague', hotel: 'Zleep Hotel Prague / Abito Hotel or similar in Prague', visits: ['Guided tour of Cesky Krumlov.'], meals: 'Breakfast, Dinner', transfer: 'Bratislava to Prague transfers by Coach.' },
+  { title: 'Guided City Tour Of Prague', hotel: 'Zleep Hotel Prague / Abito Hotel or similar in Prague', visits: ['Guided City Tour of Prague.'], meals: 'Breakfast, Dinner' },
+  { title: 'Fly Back Home With Pleasant Memories', meals: 'Breakfast', transfer: 'Hotel to Airport transfers by Coach' },
+]
+
+function DayRows({ day }: { day: DayDetail }) {
+  const row = (icon: string, text: ReactNode) => <div className="flex items-start gap-4"><Icon name={icon} sprite="icons" size={20} /><div>{text}</div></div>
+  return <div className="grid gap-4 px-4 py-4 leading-[1.55] text-[#464c5e]">
+    {day.hotel && row('hotel', day.hotel)}
+    {day.visits && row('camera', <ul className="list-disc pl-5">{day.visits.map((visit) => <li key={visit}>{visit}</li>)}</ul>)}
+    {day.meals && row('meal', day.meals)}
+    {day.transfer && <div className="flex items-start gap-4"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" className="shrink-0"><rect x="4" y="3" width="16" height="17" rx="3" fill="#ff7900" /><rect x="6" y="6" width="12" height="7" rx="1" fill="#0f4ca4" /><path d="M7 19v2m10-2v2" stroke="#0f4ca4" strokeWidth="2" strokeLinecap="round" /><path d="M7 16h2m6 0h2" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></svg>{day.transfer}</div>}
+    {!day.hotel && !day.visits && !day.meals && !day.transfer && <a className="text-brand underline" href={officialEastHref}>See the full itinerary on Thomas Cook</a>}
+  </div>
+}
+
+function EastPackageDetail() {
+  const tour = tours[3]
+  const tabs = ['Itinerary', 'Inclusions', 'Summary'] as const
+  const [tab, setTab] = useState<typeof tabs[number]>('Summary')
+  const [openDay, setOpenDay] = useState(2)
+  const [dialog, setDialog] = useState('')
+  const [copied, setCopied] = useState(false)
+  const [callback, setCallback] = useState(false)
+  const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
+  const [consent, setConsent] = useState(true)
+  const canRequest = phone.replace(/\D/g, '').length >= 7 && email.trim().length > 0 && consent
+  useEffect(() => { document.title = 'East European Dhamaka – Summer 2027 | Thomas Cook' }, [])
+  const download = () => {
+    const content = [`East European Dhamaka – Summer 2027`, 'Itinerary summary from the supplied reference.', ...eastDays.map((day, index) => [`Day ${index + 1}: ${day.title}`, day.hotel, ...(day.visits ?? []), day.meals, day.transfer].filter(Boolean).join('\n')), `Full package: ${officialEastHref}`].join('\n\n')
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'east-european-dhamaka-summary.txt'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  return <main className="min-h-screen bg-[#f3f6f9]">
+    <h1 className="sr-only">East European Dhamaka – Summer 2027</h1>
+    <div className="sticky top-0 z-20 border-b-2 border-[#e8ecf0] bg-white">
+      <div className={`${shell} flex flex-wrap items-center justify-between gap-x-3`}>
+        <nav className="flex gap-2 md:gap-12" aria-label="Package details">
+          {tabs.map((label) => <button key={label} aria-pressed={tab === label} aria-controls="east-panel" className={`min-h-14 border-b-[3px] px-2 font-semibold md:text-base ${tab === label ? 'border-brand text-brand' : 'border-transparent text-[#464c5e] hover:text-brand'}`} onClick={() => { setTab(label); window.scrollTo({ top: 0 }) }}>{label}</button>)}
+        </nav>
+        <div className="flex items-center gap-3 font-medium text-brand">
+          <button type="button" className="flex min-h-11 items-center gap-2" onClick={() => { setCopied(false); setDialog('Share') }}><svg aria-hidden="true" className="shrink-0" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8 11 8-5m-8 7 8 5"/></svg>Share</button>
+          <span className="h-6 border-l border-line" />
+          <button type="button" className="flex min-h-11 items-center gap-2" onClick={download}><Icon name="download" size={17} />Download</button>
+        </div>
+      </div>
+    </div>
+    <div className={`${shell} grid items-start gap-6 pb-12 md:grid-cols-[minmax(0,1fr)_260px]`}>
+      <section id="east-panel" aria-label={tab} className="min-w-0 overflow-hidden rounded-b-lg bg-white">
+        {tab === 'Summary' && <div className="grid gap-px bg-line sm:grid-cols-2">
+          {eastDays.map((day, index) => <article key={day.title} className="bg-white">
+            <h2 className="flex items-center gap-4 bg-[#f2f8fc] px-4 py-2.5 font-semibold"><span className="shrink-0 rounded-full bg-[#d1e8fc] px-3.5 py-2 font-bold text-[#464c5e]">Day {index + 1}</span>{day.title}</h2>
+            <DayRows day={day} />
+          </article>)}
+          <div aria-hidden="true" className="hidden bg-white sm:block" />
+        </div>}
+        {tab === 'Itinerary' && <div className="divide-y divide-line">{eastDays.map((day, index) => <article key={day.title}><h2><button aria-expanded={openDay === index} aria-controls={`east-day-${index}`} className="flex min-h-14 w-full items-center gap-3 bg-[#f2f8fc] px-4 py-3 text-left font-semibold" onClick={() => setOpenDay(openDay === index ? -1 : index)}><span className="shrink-0 rounded-full bg-[#d1e8fc] px-3 py-1.5">Day {index + 1}</span><span className="flex-1">{day.title}</span><span className={openDay === index ? 'rotate-180' : ''}><Chevron direction="down" /></span></button></h2><div id={`east-day-${index}`} hidden={openDay !== index}><DayRows day={day} /></div></article>)}</div>}
+        {tab === 'Inclusions' && <div className="p-5"><h2 className="mb-3 text-xl font-semibold">Inclusions</h2><ul className="grid gap-3 sm:grid-cols-2">{[['Hotels', 'hotel'], ['Sightseeing', 'camera'], ['Meals', 'meal']].map(([label, icon]) => <li className="flex items-center gap-3 rounded-lg border border-line px-3 py-2" key={label}><Icon name={icon} sprite="icons" />{label}</li>)}<li className="rounded-lg border border-line px-3 py-2">Transfers by coach</li></ul><a href={officialEastHref} className="mt-3 inline-flex min-h-11 items-center font-medium text-brand hover:underline">See inclusions and exclusions on Thomas Cook</a></div>}
+      </section>
+      <aside aria-label="Pricing and contact" className="grid gap-3 pt-3 md:sticky md:top-[58px]">
+        <fieldset className="min-w-0 rounded-lg border border-line bg-white px-4 pb-3"><legend className="text-xs text-[#565e73]">Tour Type</legend><p className="font-medium">{tour.tier}</p></fieldset>
+        <div className="rounded-lg border-b border-line bg-white p-4"><p className="flex items-center gap-2 font-bold text-[#464c5e]"><s>₹ {cardPrice(tour.original)}</s><span className="rounded bg-[#f25a13] px-1.5 py-1 text-xs font-bold text-white">{tour.saving}% OFF</span></p><p className="mt-1 text-2xl font-bold">₹ {cardPrice(tour.price)}</p><p className="mt-1 font-medium text-[#464c5e]">Starting price per adult</p></div>
+        <a href={officialEastHref} className="flex min-h-11 items-center justify-center rounded-full bg-brand px-3 font-medium text-white hover:bg-[#173f80]">Calculate Price</a>
+        <button className="flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#cbe5fd] bg-[#eef8ff] font-semibold text-brand" onClick={() => setDialog('EDGE Rewards')}><span className="text-lg leading-none font-bold">EDGE</span> Earn 1856 Points <span aria-hidden="true" className="rounded-full border border-brand px-1.5 text-xs">i</span></button>
+        <section className="rounded-lg border border-[#edeef1] bg-white">
+          <h2 className="border-b border-[#edeef1] px-4 py-3 text-base font-semibold text-brand">Want us to call you?</h2>
+          <form className="grid gap-3 p-3" onSubmit={(e) => { e.preventDefault(); setCallback(true) }}>
+            <div className="flex min-h-11 items-center gap-2 rounded-lg border border-line px-2"><select aria-label="Country code" defaultValue="+91" className="min-h-11 bg-white"><option>+91</option><option>+44</option><option>+1</option><option>+971</option></select><input aria-label="Mobile No." placeholder="Mobile No." required type="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setCallback(false) }} className="min-h-11 min-w-0 flex-1" /></div>
+            <div className="flex min-h-11 items-center gap-2 rounded-lg border border-line px-2"><Icon name="email-icon" size={22} /><input type="email" required aria-label="Enter Mail ID" placeholder="Enter Mail ID" value={email} onChange={(e) => { setEmail(e.target.value); setCallback(false) }} className="min-h-11 min-w-0 flex-1" /></div>
+            <label className="flex items-start gap-2 text-xs leading-4 text-[#464c5e]"><input className="mt-0.5 size-4 shrink-0" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>I accept the <a href={site + '/privacy-policy'} className="text-brand hover:underline">Privacy Policy</a> and authorize Thomas Cook and Group of Companies to contact me with details.</span></label>
+            <button disabled={!canRequest} className="min-h-11 rounded-full bg-brand px-3 font-medium text-white disabled:bg-[#d7dae0] disabled:text-[#565e73]">Get a Call Back</button>
+            {callback && <p role="status" className="text-[#464c5e]">Preview only. No callback was requested. <a href={officialEastHref} className="text-brand underline">Contact Thomas Cook on the official package page.</a></p>}
+          </form>
+        </section>
+      </aside>
+    </div>
+    <div className="px-4 pb-8 text-center"><a href="/" className="inline-flex min-h-11 items-center font-medium text-brand hover:underline">Back to Europe Tour Packages</a></div>
+    <button className="fixed right-4 bottom-4 z-10 grid size-12 place-items-center rounded-full border border-line bg-[#edeff1] shadow-sm md:right-8" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}><Icon name="chevron-up-double" size={21} /></button>
+    <button className="fixed right-7 bottom-36 z-10 hidden min-h-11 items-center gap-2 rounded-full bg-linear-to-r from-[#1858c4] to-[#2279dc] px-4 font-medium text-white shadow lg:flex" onClick={() => setDialog('Live Assistance')}><Icon name="headphones" />Live Assistance</button>
+    {dialog && <Modal title={dialog} close={() => setDialog('')}>
+      {dialog === 'Share' ? <div className="flex flex-wrap gap-2"><input aria-label="Link to share" className={input} value={window.location.href} readOnly onFocus={(e) => e.target.select()} /><button className={blue} onClick={async () => { try { await navigator.clipboard.writeText(window.location.href); setCopied(true) } catch { setCopied(false) } }}>{copied ? 'Link copied' : 'Copy link'}</button></div> : dialog === 'EDGE Rewards' ? <p>The reference shows 1856 EDGE points. Verify current rewards and eligibility on <a href={officialEastHref} className="text-brand underline">Thomas Cook</a>.</p> : <a className={blue} href="tel:18002099100">Call 1800-2099-100</a>}
+    </Modal>}
+  </main>
+}
+
 export default function App() {
-  return window.location.pathname.replace(/\/$/, '') === europeDetailPath ? <EuropePackageDetail /> : <EuropeListing />
+  const path = window.location.pathname.replace(/\/$/, '')
+  if (path === europeDetailPath) return <EuropePackageDetail />
+  if (path === eastDetailPath) return <EastPackageDetail />
+  return <EuropeListing />
 }
 
 function EuropeListing() {
