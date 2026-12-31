@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import reference from './reference.json'
 
 const site = 'https://www.thomascook.in'
@@ -35,11 +35,11 @@ const months = Array.from({ length: 12 }, (_, i) => {
 })
 const inclusions = [['Flights', 'flights'], ['Hotels', 'hotel'], ['Sightseeing', 'camera'], ['Visa', 'visa'], ['Meal', 'meal'], ['Tour Manager', 'tourist']]
 const cardInfo = [
-  { days: 8, pictures: ['blog-4.webp', 'switzerland.avif'], route: ['3N Paris', '4N Central Switzerland'], places: ['France', 'Switzerland'], rating: 4.7, reviews: 429, saving: 12, tag: 'Most Booked', action: 'Book Online' },
-  { days: 11, pictures: ['switzerland.avif', 'italy.avif', 'france.avif'], route: ['3N Paris', '3N Central Switzerland', '1N Innsbruck', '1N Padova', '2N Arezzo'], places: ['France', 'Switzerland', 'Austria', 'Italy'], rating: 4.6, reviews: 306, saving: 10, tag: 'Recommended', action: 'View Details' },
-  { days: 15, pictures: ['italy.avif', 'france.avif', 'switzerland.avif'], route: ['2N London', '3N Paris', '1N Netherlands', '3N Central Switzerland', '1N Innsbruck', '1N Padova', '2N Italy', '1N Rome'], places: ['United Kingdom', 'France', 'Netherlands', 'Switzerland', 'Austria', 'Italy'], rating: 4.8, reviews: 332, saving: 11, tag: 'Most Booked', action: 'Book Online' },
-  { days: 7, pictures: ['banner.jpg', 'switzerland.avif'], route: ['2N Prague', '2N Vienna', '2N Budapest'], places: ['Czech Republic', 'Austria', 'Hungary'], rating: 4.5, reviews: 174, saving: 8, tag: 'Recommended', action: 'View Details' },
-  { days: 13, pictures: ['cruise.avif', 'france.avif'], route: ['London', 'Southampton', '3N Queen Mary Cruise', 'Edinburgh'], places: ['United Kingdom'], rating: 4.6, reviews: 125, saving: 9, tag: 'Cruise Stay Free', action: 'View Details' },
+  { days: 8, pictures: ['listing-paris.webp', 'blog-4.webp', 'switzerland.avif'], route: ['1N Amsterdam', '1N Brussels', '2N Paris', '3N Zurich'], places: ['Netherlands', 'Belgium', 'France', 'Switzerland'], rating: 4.2, reviews: '1.4k', original: 254118, saving: 14, tier: 'Standard', kind: 'Group Tour', tags: ['Most Booked'] },
+  { days: 11, pictures: ['listing-swiss.webp', 'switzerland.avif', 'italy.avif', 'france.avif'], route: ['3N Paris', '1N Geneva', '2N Zurich', '1N Seefeld', '1N Vicenza', '2N Chianciano Terme'], places: ['France', 'Switzerland', 'Austria', 'Italy'], rating: 4.1, reviews: '1.5k', original: 344372, saving: 10, tier: 'Value', kind: 'Group Tour', tags: ['Recommended'] },
+  { days: 15, pictures: ['listing-london.webp', 'italy.avif', 'france.avif', 'switzerland.avif'], route: ['2N London', '1N Amsterdam', '1N Rotterdam', '2N Paris', '3N Basel', '2N Seefeld', '1N Vicenza', '2N Italy'], places: ['United Kingdom', 'France', 'Netherlands', 'Switzerland', 'Austria', 'Italy'], rating: 4.1, reviews: '1.3k', original: 435538, saving: 8, tier: 'Value', kind: 'Customized Tour', tags: ['Most Booked'] },
+  { days: 7, pictures: ['banner.jpg', 'switzerland.avif'], route: ['2N Prague', '2N Vienna', '2N Budapest'], places: ['Czech Republic', 'Austria', 'Hungary'], rating: 4.5, reviews: '174', original: 201700, saving: 8, tier: 'Standard', kind: 'Group Tour', tags: ['Recommended'] },
+  { days: 13, pictures: ['cruise.avif', 'france.avif'], route: ['London', 'Southampton', '3N Queen Mary Cruise', 'Edinburgh'], places: ['United Kingdom'], rating: 4.6, reviews: '125', original: 401600, saving: 9, tier: 'Premium', kind: 'Group Tour', tags: ['Cruise Stay Free'] },
 ]
 const tours = reference.tours.map((p, id) => ({
   ...p, ...cardInfo[id], id, flight: id === 3 ? ['With Flights', 'Without Flights'] : ['With Flights'],
@@ -54,8 +54,9 @@ type Bounds = [number, number]
 const limits: { nights: Bounds; price: Bounds } = { nights: [6, 14], price: [185600, 400500] }
 const durations = ['Upto 7 Nights', '8 Nights to 12 Nights', 'More than 12 Nights']
 const budgets = ['Less than 150k', '150K to 3 Lakh', 'More than 3 Lakh']
-const tabs = ['All Packages', 'Group Tours', 'Customised Tours', 'Most Booked', 'Recommended', 'Cruise Stay Free']
+const tabs = [['All Packages', 205], ['Group Tours', 96], ['Customised Tours', 109], ['Deal Available', 54], ['Recommended', 28], ['Most Booked', 16], ['Cruise Stay Free', 8]] as const
 const rupees = (n: number) => n.toLocaleString('en-IN')
+const cardPrice = (n: number) => rupees(n).replaceAll(',', ' ')
 const absolute = (href: string) => href.startsWith('https://') ? href : site + href
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const byDuration = (t: Tour) => durations[t.days <= 8 ? 0 : t.days <= 13 ? 1 : 2]
@@ -65,8 +66,14 @@ function Icon({ name, size = 20, sprite = 'ui' }: { name: string; size?: number;
   return <svg aria-hidden="true" width={size} height={size} className="shrink-0"><use href={`${asset}${sprite}.svg#${name}`} /></svg>
 }
 
+function Chevron({ direction, size = 18 }: { direction: 'left' | 'right' | 'down'; size?: number }) {
+  const path = direction === 'left' ? 'm14.5 4-8 8 8 8' : direction === 'right' ? 'm9.5 4 8 8-8 8' : 'm5 9 7 7 7-7'
+  return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0"><path d={path} fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+}
+
 function Photo({ name, alt, className = '', eager = false }: { name: string; alt: string; className?: string; eager?: boolean }) {
-  return <img key={name} src={asset + name} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} onError={(e) => {
+  const src = asset + name + (name.startsWith('listing-') ? '?v=1' : '')
+  return <img key={name} src={src} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} onError={(e) => {
     if (!e.currentTarget.src.endsWith('/banner.jpg')) e.currentTarget.src = asset + 'banner.jpg'
     else e.currentTarget.style.visibility = 'hidden'
   }} />
@@ -188,26 +195,26 @@ function TourCard({ tour, compare, selected, toggle, show, list }: { tour: Tour;
   const touchStart = useRef<{ x: number; y: number } | null>(null)
   const move = (step: number) => setImage((i) => (i + step + tour.pictures.length) % tour.pictures.length)
   const badge = 'rounded border border-[#edeef1] bg-[#f6f7f9] px-2 py-1 font-semibold text-brand'
-  return <article className={`group flex h-full min-w-0 flex-col gap-3 rounded-xl border border-line bg-white p-3 transition-transform hover:-translate-y-1 min-[1440px]:gap-4 min-[1440px]:rounded-2xl min-[1440px]:p-4 ${list ? 'lg:flex-row' : ''}`}>
+  return <article className={`group flex h-full min-w-0 flex-col gap-4 rounded-2xl border border-line bg-white p-4 ${list ? 'lg:flex-row' : ''}`}>
     <div className={`relative h-48 shrink-0 touch-pan-y overflow-hidden rounded-lg bg-[#dce9f5] ${list ? 'lg:h-[230px] lg:w-[33%] lg:max-w-[360px]' : 'w-full'}`} onTouchStart={(e) => { touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }} onTouchEnd={(e) => { if (!touchStart.current) return; const dx = e.changedTouches[0].clientX - touchStart.current.x; const dy = e.changedTouches[0].clientY - touchStart.current.y; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1); touchStart.current = null }}>
       <Photo name={tour.pictures[image]} alt={`Destination scenery for ${tour.name}`} className="size-full object-cover" eager={tour.id < 3} />
-      <span className="absolute top-2 left-0 flex items-center gap-1 rounded-r-md bg-[#fee900] px-2 py-1 text-xs font-medium"><Icon name={tour.tag === 'Cruise Stay Free' ? 'Cruise-Stay-Free' : 'Most-Booked'} sprite="tags" size={14} /> {tour.tag}</span>
-      <button type="button" aria-label={wish ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={wish} onClick={() => setWish(!wish)} className="absolute top-1 right-1 grid size-11 place-items-center rounded-full border border-white/30 bg-black/60 text-white backdrop-blur-sm"><span className="text-[22px]" aria-hidden="true">{wish ? '♥' : '♡'}</span></button>
-      <button type="button" aria-label="Previous photo" onClick={() => move(-1)} className="absolute top-1/2 left-1 grid size-11 -translate-y-1/2 place-items-center rounded-full md:opacity-0 md:focus:opacity-100 md:group-hover:opacity-100"><span className="grid size-6 place-items-center rounded-full bg-white shadow"><Icon name="chevron-left" size={17} /></span></button>
-      <button type="button" aria-label="Next photo" onClick={() => move(1)} className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full md:opacity-0 md:focus:opacity-100 md:group-hover:opacity-100"><span className="grid size-6 place-items-center rounded-full bg-white shadow"><Icon name="chevron-right" size={17} /></span></button>
+      <span className="absolute top-3 left-0 flex h-8 items-center gap-2 rounded-r-full bg-[#ff7900] px-2.5 font-semibold text-white"><Icon name="Deal-Available" sprite="tags" size={14} />Deal Available</span>
+      <button type="button" aria-label={wish ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={wish} onClick={() => setWish(!wish)} className={`absolute top-1 right-1 grid size-11 place-items-center rounded-full bg-black/60 text-white ${wish ? '' : 'opacity-0 focus:opacity-100 group-hover:opacity-100'}`}><span className="text-[22px]" aria-hidden="true">{wish ? '♥' : '♡'}</span></button>
+      <button type="button" aria-label="Previous photo" onClick={() => move(-1)} className="absolute top-1/2 left-0 grid size-12 -translate-y-1/2 place-items-center rounded-full"><span className={`grid size-7 place-items-center rounded-full bg-white shadow ${image === 0 ? 'text-[#858585]' : 'text-black'}`}><Chevron direction="left" size={18} /></span></button>
+      <button type="button" aria-label="Next photo" onClick={() => move(1)} className="absolute top-1/2 right-0 grid size-12 -translate-y-1/2 place-items-center rounded-full"><span className="grid size-7 place-items-center rounded-full bg-white text-black shadow"><Chevron direction="right" size={18} /></span></button>
       <label className={`absolute right-2 bottom-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-3 text-sm transition-opacity ${compare || selected ? 'opacity-100' : 'md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100'}`}><input type="checkbox" aria-label={`Add ${tour.name} to Compare`} checked={selected} onChange={toggle} /> Add to Compare</label>
     </div>
     <div className="flex min-w-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-        <span className={badge}>{tour.days - 1}N/{tour.days}D</span><span className={badge}>Group Tour</span>
-        <span className="ml-auto flex items-center gap-1 px-1 py-1"><Icon name="star" sprite="tags" size={14} /><b>{tour.rating}</b> <span className="text-[#565e73]">({tour.reviews})</span></span>
+      <div className="flex min-h-[30px] flex-wrap items-center gap-2 text-xs">
+        <span className={badge}>{tour.days - 1}N/{tour.days}D</span><span className={badge}>{tour.kind}</span><span className={badge}>{tour.tier}</span>
+        <span className="ml-auto flex items-center gap-1 text-sm"><Icon name="star" sprite="tags" size={14} /><b>{tour.rating.toFixed(1)}</b><span className="text-[#565e73]">({tour.reviews})</span></span>
       </div>
-      <h3 className="mt-2 min-h-10 text-sm leading-5 font-medium"><a href={tour.url} className="hover:text-brand hover:underline">{tour.name}</a></h3>
-      <p className="min-h-10 text-sm leading-5 text-[#464c5e] line-clamp-2" title={tour.route.join(' • ')}>{tour.route.join(' • ')}</p>
-      <div className="mt-2 flex flex-wrap items-start justify-between gap-x-1 pb-2">{inclusions.map(([label, icon]) => <button type="button" key={label} onClick={() => show(label)} className="flex min-h-12 min-w-11 flex-1 flex-col items-center justify-start gap-1 rounded px-0.5 text-center text-xs leading-tight text-[#464c5e] hover:bg-mist hover:text-brand"><Icon name={icon} sprite="icons" size={26} /><span>{label}</span></button>)}</div>
-      <div className="mt-auto flex min-w-0 flex-wrap items-end justify-between gap-x-2 gap-y-1 border-t border-dashed border-line pt-2">
-        <div><div className="flex items-center gap-1.5 text-xs"><s>₹ {rupees(Math.round(tour.price / (1 - tour.saving / 100) / 100) * 100)}</s><span className="rounded bg-[#e8f7ec] px-1.5 py-0.5 font-semibold text-[#136137]">{tour.saving}% OFF</span></div><div className="mt-0.5 flex flex-wrap items-baseline gap-x-1"><strong className="text-[17px]">₹ {rupees(tour.price)}</strong><span className="text-xs text-[#464c5e]">Starting price per adult</span></div></div>
-        <a className={`${blue} ml-auto rounded-md px-3 text-xs`} href={tour.url}>{tour.action}</a>
+      <h3 className="mt-4 min-h-10 text-sm leading-5 font-semibold"><a href={tour.url} className="hover:text-brand hover:underline">{tour.name.replace(' - ', ' – ')}</a></h3>
+      <p className="mt-2 min-h-14 text-sm leading-[26px] font-medium text-[#565e73]" title={tour.route.join(' • ')}>{tour.route.slice(0, 7).map((stop, i) => <span className="inline-block" key={stop}>{stop}{i < Math.min(tour.route.length, 7) - 1 && <span className="mx-1.5 text-[#aab1c2]" aria-hidden="true">•</span>}</span>)}{tour.route.length > 7 && <span className="ml-1.5 font-semibold text-brand">+{tour.route.length - 7}</span>}</p>
+      <div className="mt-2 grid grid-cols-6 items-start gap-y-2 pb-4 min-[1440px]:gap-x-2">{inclusions.map(([label, icon]) => <button type="button" key={label} aria-label={label} onClick={() => show(label)} className="flex min-h-[52px] min-w-0 flex-col items-center justify-start gap-0.5 rounded text-center text-[10px] leading-[11px] font-medium text-[#464c5e] hover:bg-mist hover:text-brand"><Icon name={icon} sprite="icons" size={27} /><span className={label === 'Tour Manager' ? 'max-w-11' : ''}>{label}</span></button>)}</div>
+      <div className="mt-auto flex min-w-0 flex-wrap items-end justify-between gap-x-1 gap-y-1 border-t border-dashed border-line pt-[6px] pb-1">
+        <div><div className="flex items-center gap-2 text-sm font-medium"><s>₹ {cardPrice(tour.original)}</s><span className="rounded bg-linear-to-r from-[#f24d0a] to-[#ff7928] px-2 py-1 text-[10px] font-semibold text-white">{tour.saving}% OFF</span></div><div className="mt-1 flex flex-wrap items-baseline gap-x-1"><strong className="text-lg">₹ {cardPrice(tour.price)}</strong><span className="text-[10px] font-medium text-[#363a44]">Starting price per adult</span></div></div>
+        <a className="ml-auto inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-brand px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#fee900] hover:text-ink" href={tour.url}>View Details</a>
       </div>
     </div>
   </article>
@@ -300,8 +307,15 @@ export default function App() {
   const [selected, setSelected] = useState<number[]>([])
   const [comparison, setComparison] = useState(false)
   const [info, setInfo] = useState<{ tour: Tour; name: string } | null>(null)
+  const [support, setSupport] = useState('')
   const [notice, setNotice] = useState('')
-  const listingRef = useRef<HTMLHeadingElement>(null)
+  const listingRef = useRef<HTMLElement>(null)
+  const categoriesRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (!matchMedia('(min-width: 1025px)').matches || location.hash || window.scrollY > 0) return
+    const frame = requestAnimationFrame(() => listingRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    return () => cancelAnimationFrame(frame)
+  }, [])
   const active = Object.entries(selection).flatMap(([key, options]) => options.map((label) => ({ key, label })))
   const nightChanged = nightRange.some((n, i) => n !== limits.nights[i])
   const priceChanged = priceRange.some((n, i) => n !== limits.price[i])
@@ -318,8 +332,10 @@ export default function App() {
       t.days - 1 >= nightRange[0] && t.days - 1 <= nightRange[1] && t.price >= priceRange[0] && t.price <= priceRange[1] &&
       groups.every((g) => { const values = selection[g.title] ?? []; return !values.length || (g.title === 'Must Include Places' ? values.every((v) => g.get(t).includes(v)) : values.some((v) => g.get(t).includes(v))) })
   })
-  const inTab = (t: Tour, key: string) => key === 'All Packages' || key === 'Group Tours' || key === t.tag
+  const inTab = (t: Tour, key: string) => key === 'All Packages' || key === 'Deal Available' || (key === 'Group Tours' && t.kind === 'Group Tour') || (key === 'Customised Tours' && t.kind === 'Customized Tour') || t.tags.includes(key)
   const visible = baseResults.filter((t) => inTab(t, tab)).sort((a, b) => sort === 1 ? a.price - b.price : sort === 2 ? b.price - a.price : sort === 3 ? a.days - b.days : sort === 4 ? b.days - a.days : a.id - b.id)
+  const useSnapshotCounts = !count && !searchTerm && tab === 'All Packages'
+  const scrollCategories = (direction: number) => categoriesRef.current?.scrollBy({ left: direction * 250, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   const compareTours = selected.map((i) => tours[i])
   const toggleCompare = (id: number) => {
     if (selected.includes(id)) { setSelected(selected.filter((i) => i !== id)); setNotice('') }
@@ -335,31 +351,33 @@ export default function App() {
     </FilterOptions>)}
     <div className="p-4"><button className={`${blue} w-full`} onClick={() => { setMobilePanel(false); listingRef.current?.scrollIntoView({ block: 'start' }) }}>Apply</button></div>
   </div>
-  const average = (tours.reduce((sum, t) => sum + t.rating, 0) / tours.length).toFixed(1)
-  const reviews = (tours.reduce((sum, t) => sum + t.reviews, 0) / 1000).toFixed(1) + 'k'
   return <>
     <Header />
     <main>
       <Hero onSearch={(q) => { setQuery(q); setTab('All Packages'); listingRef.current?.scrollIntoView({ block: 'start' }) }} />
-      <section className={`${shell} pb-6`} aria-label="Europe holiday packages">
-        <nav aria-label="Breadcrumb" className="flex gap-1.5 overflow-x-auto py-3 text-xs whitespace-nowrap text-[#565e73]"><a href={site}>Home</a><span>›</span><a href={site + '/holidays'}>Holidays</a><span>›</span><a href={site + '/holidays/international-tour-packages'}>International Tour Packages</a><span>›</span><span aria-current="page">Europe Tour Packages</span></nav>
-        <div className="my-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 md:my-4">
-          <div className="flex flex-wrap items-center gap-3"><h2 ref={listingRef} className="scroll-mt-3 text-[15px] font-semibold">{baseResults.length} Europe Holiday Packages</h2><div className="flex items-center gap-2 rounded-md bg-[#f8f9fa] px-2 py-1 text-xs"><b>{average}</b><span aria-label={`${average} stars`} className="flex">{Array.from({ length: 5 }, (_, i) => <Icon key={i} name={i === 4 ? 'Half-Star' : 'star'} size={12} />)}</span><span className="border-l border-line pl-2"><b>{reviews}</b> Reviews</span></div></div>
-          <div className="hidden items-center gap-3 md:flex"><label className="flex min-h-11 cursor-pointer items-center gap-2"><input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} /> Compare</label><span className="h-5 border-l border-line" /><Icon name="switch-vertical" size={16} /><label className="flex items-center gap-1 whitespace-nowrap">Sort by: <select aria-label="Sort by" className="min-h-11 max-w-[170px] bg-white font-medium text-brand" value={sort} onChange={(e) => setSort(+e.target.value)}>{sortOptions.map((label, i) => <option key={label} value={i}>{label}</option>)}</select></label><span className="h-5 border-l border-line" />
-            <div className="flex gap-1">{[['grid', 'Grid view', false], ['list', 'List view', true]].map(([icon, label, mode]) => <button key={String(icon)} aria-label={String(label)} aria-pressed={list === mode} onClick={() => setList(Boolean(mode))} className={`grid size-11 place-items-center rounded ${list === mode ? 'bg-[#eff8ff] text-brand' : 'hover:bg-mist'}`}><Icon name={String(icon)} size={16} /></button>)}</div>
+      <section ref={listingRef} className={`${shell} pb-6`} aria-label="Europe holiday packages">
+        <nav aria-label="Breadcrumb" className="flex min-h-[54px] items-center gap-2 overflow-x-auto text-xs font-medium whitespace-nowrap text-brand [scrollbar-width:none]"><a href={site}>Home</a><span className="text-[#aab1c2]"><Chevron direction="right" size={12} /></span><a href={site + '/holidays'}>Holidays</a><span className="text-[#aab1c2]"><Chevron direction="right" size={12} /></span><a href={site + '/holidays/international-tour-packages'}>International Tour Packages</a><span className="text-[#aab1c2]"><Chevron direction="right" size={12} /></span><span aria-current="page" className="text-[#565e73]">Europe Tour Packages</span></nav>
+        <div className="mt-[5px] mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <div className="flex flex-wrap items-center gap-4"><h2 className="text-[15px] font-bold">{useSnapshotCounts ? 205 : visible.length} Europe Holiday Packages</h2><div className="flex h-11 items-center gap-4 rounded-lg border border-[#edeef1] bg-white px-2.5 text-xs"><span className="grid justify-items-center gap-0.5" aria-label="4.2 stars"><b className="text-sm">4.2</b><span className="flex">{Array.from({ length: 5 }, (_, i) => <Icon key={i} name={i === 4 ? 'Half-Star' : 'star'} size={12} />)}</span></span><span className="h-6 border-l border-line" /><span className="grid justify-items-center text-[10px] font-medium text-[#565e73]"><b className="text-sm text-ink">270.4k</b> Reviews</span></div></div>
+          <div className="hidden items-center gap-3 md:flex"><label className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold"><input className="size-5" type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} /> Compare</label><span className="h-6 border-l border-line" /><span className="grid size-9 place-items-center rounded-md bg-brand brightness-100 [&_svg]:brightness-0 [&_svg]:invert"><Icon name="switch-vertical" size={16} /></span><label className="flex items-center gap-1 whitespace-nowrap font-semibold">Sort by: <span className="relative flex items-center"><select aria-label="Sort by" className="min-h-11 max-w-[175px] appearance-none bg-white pr-6 font-medium" value={sort} onChange={(e) => setSort(+e.target.value)}>{sortOptions.map((label, i) => <option key={label} value={i}>{label}</option>)}</select><span className="pointer-events-none absolute right-0"><Chevron direction="down" size={15} /></span></span></label><span className="h-6 border-l border-line" />
+            <div className="flex gap-1">{[['grid', 'Grid view', false], ['list', 'List view', true]].map(([icon, label, mode]) => <button key={String(icon)} aria-label={String(label)} aria-pressed={list === mode} onClick={() => setList(Boolean(mode))} className="grid size-9 place-items-center rounded-md text-[#565e73] hover:bg-mist aria-pressed:bg-brand aria-pressed:[&_svg]:brightness-0 aria-pressed:[&_svg]:invert"><Icon name={String(icon)} size={16} /></button>)}</div>
           </div>
         </div>
-        <div className="sticky top-0 z-20 grid min-w-0 gap-2 bg-white pb-3 md:flex md:gap-4">
-          <button onClick={() => setPanel(!panel)} aria-expanded={panel} aria-controls={panel ? 'desktop-filters' : undefined} className={`${blue} hidden shrink-0 justify-between min-[768px]:inline-flex min-[1440px]:min-h-[52px] ${panel ? 'min-[768px]:w-[272px] min-[1440px]:w-[306px]' : 'min-[768px]:w-[116px] min-[1440px]:w-[148px]'}`}>Filter {count > 0 && <span className="rounded-full bg-white px-1.5 text-xs text-brand">{count}</span>}<span className={panel ? 'rotate-180' : ''}><Icon name="srpchevron-right-double" /></span></button>
+        <div className="sticky top-0 z-20 mb-6 grid min-w-0 gap-2 bg-white md:flex md:gap-4">
+          <button onClick={() => setPanel(!panel)} aria-expanded={panel} aria-controls={panel ? 'desktop-filters' : undefined} className={`${blue} hidden min-h-[52px] shrink-0 justify-between text-lg font-semibold min-[768px]:inline-flex ${panel ? 'min-[768px]:w-[272px] min-[1440px]:w-[306px]' : 'w-[107px]'}`}>Filter {count > 0 && <span className="rounded-full bg-white px-1.5 text-xs text-brand">{count}</span>}<span className={panel ? 'rotate-180' : ''}><Icon name="srpchevron-right-double" /></span></button>
           <div className="flex justify-end gap-2 md:hidden"><button className="flex min-h-11 items-center gap-1 rounded-lg border border-line px-3" onClick={() => setSortModal(true)}><Icon name="switch-vertical" size={16} />Sort by</button><button className="flex min-h-11 items-center gap-1 rounded-lg border border-line px-3" onClick={() => setMobilePanel(true)}><Icon name="filter-funnel" />Filter {count || ''}</button></div>
-          <div className="flex min-w-0 flex-1 items-stretch gap-4 overflow-x-auto rounded-lg border-b border-line bg-[#f8f9fa] px-3 whitespace-nowrap [scrollbar-width:none]" aria-label="Package categories">
-            {tabs.filter((label) => label === 'All Packages' || label === tab || tours.some((t) => inTab(t, label))).map((label) => <button key={label} type="button" aria-pressed={tab === label} onClick={() => setTab(label)} className={`min-h-11 shrink-0 border-b-[3px] px-0.5 text-sm font-medium ${tab === label ? 'border-brand text-brand' : 'border-transparent hover:text-brand'}`}>{label} ({baseResults.filter((t) => inTab(t, label)).length})</button>)}
+          <div className="flex min-w-0 flex-1 items-stretch rounded-lg border-b border-line bg-[#f6f7f9]">
+            <button aria-label="Scroll categories left" className="hidden w-11 shrink-0 place-items-center text-[#aab1c2] hover:text-brand md:grid" onClick={() => scrollCategories(-1)}><Chevron direction="left" size={15} /></button>
+            <div ref={categoriesRef} className="flex min-w-0 flex-1 items-stretch gap-3.5 overflow-x-auto px-2 whitespace-nowrap [scrollbar-width:none] md:px-0" aria-label="Package categories">
+              {tabs.map(([label, snapshotCount]) => <button key={label} type="button" aria-pressed={tab === label} onClick={() => setTab(label)} className={`min-h-11 shrink-0 border-b-[3px] px-0.5 text-sm font-semibold ${tab === label ? 'border-brand text-brand' : 'border-transparent hover:text-brand'}`}>{label} ({useSnapshotCounts ? snapshotCount : baseResults.filter((t) => inTab(t, label)).length})</button>)}
+            </div>
+            <button aria-label="Scroll categories right" className="hidden w-11 shrink-0 place-items-center text-[#aab1c2] hover:text-brand md:grid" onClick={() => scrollCategories(1)}><Chevron direction="right" size={15} /></button>
           </div>
         </div>
         {(!!count || searchTerm) && <div className="mb-3 flex flex-wrap items-center gap-2">{searchTerm && <button aria-label="Clear package search" className="flex min-h-11 max-w-full items-center gap-2 rounded-full bg-mist px-3 text-brand" onClick={() => setQuery('')}><span className="truncate">Search: {searchTerm}</span><Icon name="x" size={14} /></button>}{active.map(({ key, label }) => <button key={key + label} onClick={() => setOption(key, label)} className="flex min-h-11 items-center gap-2 rounded-full bg-mist px-3 text-brand" aria-label={`Remove ${label} filter`}>{label}<Icon name="x" size={14} /></button>)}{nightChanged && <button className="min-h-11 rounded-full bg-mist px-3 text-brand" onClick={() => setNightRange(limits.nights)}>{nightRange.join('N – ')}N ×</button>}{priceChanged && <button className="min-h-11 rounded-full bg-mist px-3 text-brand" onClick={() => setPriceRange(limits.price)}>₹ {priceRange.map(rupees).join(' – ₹ ')} ×</button>}<button className="min-h-11 px-2 text-brand underline" onClick={reset}>Clear All</button></div>}
         <div className={`grid min-w-0 gap-4 ${panel ? 'min-[1025px]:grid-cols-[272px_minmax(0,1fr)] min-[1440px]:grid-cols-[306px_minmax(0,1fr)]' : ''}`}>
           {panel && <aside id="desktop-filters" className="hidden min-w-0 md:block" aria-label="Filter sidebar"><div className="sticky top-16 max-h-[calc(100dvh-80px)] overflow-y-auto">{filters}</div></aside>}
-          <div className={`grid min-w-0 gap-4 min-[1440px]:gap-6 ${list ? 'grid-cols-1' : panel ? 'grid-cols-1 min-[1025px]:grid-cols-2' : 'grid-cols-1 min-[768px]:grid-cols-2 min-[1025px]:grid-cols-3'}`}>
+          <div className={`grid min-w-0 gap-4 min-[1025px]:gap-6 ${list ? 'grid-cols-1' : panel ? 'grid-cols-1 min-[1025px]:grid-cols-2' : 'grid-cols-1 min-[768px]:grid-cols-2 min-[1025px]:grid-cols-3'}`}>
             {visible.map((t, i) => <Fragment key={t.id}>
               <TourCard tour={t} compare={compare} selected={selected.includes(t.id)} toggle={() => toggleCompare(t.id)} show={(name) => setInfo({ tour: t, name })} list={list} />
               {i === 4 && !count && !query && tab === 'All Packages' && <><TripCard /><HelpForm /></>}
@@ -367,10 +385,14 @@ export default function App() {
             {!visible.length && <div className="col-span-full grid min-h-[300px] content-center justify-items-center gap-3 rounded-xl border border-line text-center"><h3 className="text-lg font-semibold">No packages found</h3><p>Try changing your filters to see more packages.</p><button className={blue} onClick={() => { reset(); setTab('All Packages') }}>Clear All</button></div>}
           </div>
         </div>
-        <p className="mt-4 text-[#565e73]">Package names, durations and starting prices are from the public listing. Photos, itineraries, ratings, discounts and filter availability are illustrative. Check Thomas Cook for confirmed offers.</p>
+        <p className="mt-4 text-[#565e73]">The initial totals are from the reference screenshot. Search, filters and comparison work on the five packages available in this preview. Visit Thomas Cook for current availability and prices.</p>
       </section>
       <BelowListing />
     </main>
+    {!selected.length && <div className="fixed right-[2.4%] bottom-[3.5%] z-30 hidden flex-col gap-3 lg:flex">
+      <button aria-label="Contact Tacy" onClick={() => setSupport('Tacy')} className="relative grid size-[58px] place-items-center rounded-full border border-[#b3b9c6] bg-white shadow"><Photo name="tacy.webp" alt="" className="h-11 w-11 rounded-t-full object-cover" /><span className="absolute -bottom-2 rounded border border-[#edeef1] bg-white px-1 text-xs font-semibold text-brand">Tacy</span></button>
+      <button aria-label="Travel help" onClick={() => setSupport('Travel help')} className="mt-2 grid size-[58px] place-items-center rounded-full border border-[#b3b9c6] bg-[#f4f9fc] shadow"><Photo name="assistant.webp" alt="" className="w-8 object-contain" /></button>
+    </div>}
     {!!selected.length && <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white shadow-[0_-4px_20px_#0002]"><div className={`${shell} flex flex-wrap items-center gap-2 py-2`}>
       {compareTours.map((t) => <div key={t.id} className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-line p-1"><Photo name={t.pictures[0]} alt="" className="hidden h-10 w-16 rounded object-cover sm:block" /><span className="min-w-0 flex-1 truncate">{t.name}</span><button aria-label={`Remove ${t.name} from comparison`} onClick={() => toggleCompare(t.id)} className="grid size-11 shrink-0 place-items-center"><Icon name="x" size={16} /></button></div>)}
       <button className="min-h-11 px-2 text-brand" onClick={() => { setSelected([]); setNotice('') }}>Clear All</button>
@@ -378,6 +400,7 @@ export default function App() {
       {notice && <p role="status" className="w-full text-brand">{notice}</p>}
     </div></div>}
     {mobilePanel && <Modal title="Filter" close={() => setMobilePanel(false)}>{filters}</Modal>}
+    {support && <Modal title={support} close={() => setSupport('')}><p className="mb-4">For live help with a Europe tour, contact Thomas Cook directly.</p><div className="flex flex-wrap gap-2"><a className={blue} href="tel:18002099100">Call 1800-2099-100</a><a className={blue} href={site + '/contact-us'}>Contact Us</a></div></Modal>}
     {sortModal && <Modal title="Sort by" close={() => setSortModal(false)}>{sortOptions.map((label, i) => <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2"><input type="radio" name="sort" checked={sort === i} onChange={() => { setSort(i); setSortModal(false) }} />{label}</label>)}</Modal>}
     {comparison && <Modal title="Compare Packages" close={() => setComparison(false)}><div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${compareTours.length}, minmax(0, 1fr))` }}>{compareTours.map((t) => <div key={t.id} className="space-y-2 break-words"><Photo name={t.pictures[0]} alt="" className="aspect-video w-full rounded object-cover" /><h3 className="font-semibold">{t.name}</h3><p>{t.days - 1} Nights / {t.days} Days</p><p>₹ {rupees(t.price)} per adult</p><p>{t.places.join(', ')}</p><a className={blue} href={t.url}>View Details</a></div>)}</div></Modal>}
     {info && <Modal title={info.tour.name} close={() => setInfo(null)}><div className="flex flex-wrap gap-1 border-b border-line pb-2">{inclusions.map(([name, icon]) => <button key={name} className={`flex min-h-11 items-center gap-1 rounded px-2 ${info.name === name ? 'bg-mist text-brand' : 'hover:bg-mist'}`} aria-pressed={info.name === name} onClick={() => setInfo({ ...info, name })}><Icon name={icon} size={20} sprite="icons" />{name}</button>)}</div><h3 className="mt-4 font-semibold">{info.name}</h3><p className="mb-4 mt-2">Check the official package page for confirmed inclusions and availability.</p><a className={blue} href={info.tour.url}>View Details</a></Modal>}
