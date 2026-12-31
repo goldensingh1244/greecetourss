@@ -1,0 +1,3 @@
+# Vite copies these optimized site assets verbatim; they must not be LFS pointers.
+*.webp -filter -diff -merge -text
+*.woff2 -filter -diff -merge -text

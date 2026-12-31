@@ -29,8 +29,13 @@
 
 @layer base {
   html {
+    --mobile-nav-height: calc(64px + env(safe-area-inset-bottom));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (width < 48rem) {
+    html { scroll-padding-bottom: calc(var(--mobile-nav-height) + 72px); }
   }
 
   body { @apply bg-white font-sans text-sm text-ink; }

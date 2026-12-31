@@ -67,14 +67,18 @@ function FieldLabel({ icon, children }: { icon: TravelIconName; children: ReactN
 
 function Picture({ file, alt = '', className = '', eager = false, mobileFile, editorial }: { file: string; alt?: string; className?: string; eager?: boolean; mobileFile?: string; editorial?: 'destination' | 'tour' }) {
   const [error, setError] = useState(false)
-  if (error) return <span className={`${className} grid place-items-center bg-[#1b3756] text-white`}>Image unavailable</span>
+  const [retryWithoutSource, setRetryWithoutSource] = useState(false)
+  if (error) return <span className={`${className} grid place-items-center bg-linear-to-br from-[#20486d] to-[#142c48] text-white`}><span className="flex flex-col items-center gap-1 text-center"><TravelIcon name="mountain" size={23} />Image unavailable</span></span>
   const widths = editorial === 'destination' ? [384, 768] : [480, 896]
   const sizes = editorial === 'destination'
     ? '(min-width: 1360px) 310px, (min-width: 1024px) calc((100vw - 124px) / 4), (min-width: 640px) calc((100vw - 64px) / 2), calc((100vw - 44px) / 2)'
     : '(min-width: 1360px) 416px, (min-width: 1024px) calc((100vw - 112px) / 3), (min-width: 640px) calc((100vw - 64px) / 2), calc(100vw - 32px)'
   const src = editorial ? `/europe/editorial/${file}-${widths[0]}.webp` : `/europe/${file}`
-  const image = <img src={src} srcSet={editorial ? widths.map((width) => `/europe/editorial/${file}-${width}.webp ${width}w`).join(', ') : undefined} sizes={editorial ? sizes : undefined} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding={eager ? 'auto' : 'async'} onError={() => setError(true)} />
-  return mobileFile ? <picture><source media="(max-width: 639px)" srcSet={`/europe/${mobileFile}`} />{image}</picture> : image
+  const image = <img key={retryWithoutSource ? 'fallback' : 'primary'} src={src} srcSet={editorial && !retryWithoutSource ? widths.map((width) => `/europe/editorial/${file}-${width}.webp ${width}w`).join(', ') : undefined} sizes={editorial ? sizes : undefined} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding={eager ? 'auto' : 'async'} onError={(event) => {
+    if (!retryWithoutSource && (mobileFile || editorial) && event.currentTarget.currentSrc !== event.currentTarget.src) setRetryWithoutSource(true)
+    else setError(true)
+  }} />
+  return mobileFile && !retryWithoutSource ? <picture><source media="(max-width: 639px)" srcSet={`/europe/${mobileFile}`} />{image}</picture> : image
 }
 
 function CollectionHeading({ id, eyebrow: label, title, description, href, action }: { id: string; eyebrow: string; title: string; description: string; href: string; action: string }) {
@@ -114,7 +118,7 @@ function FeaturedTourCard({ entry: [id, name, category, description, photo, alt,
   const [image, setImage] = useState(0)
   const photos = [photo, ...tour.pictures.filter((picture) => picture !== photo)]
   const move = (step: number) => setImage((index) => (index + step + photos.length) % photos.length)
-  return <div data-reveal className="min-w-0">
+  return <div data-reveal data-tour-slide className="min-w-0 max-sm:w-[calc(100%-26px)] max-sm:shrink-0 max-sm:snap-start">
     <article className={`${lift} flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-[#d6e2f0] bg-white shadow-[0_6px_22px_-17px_#163d7780] hover:border-[#adc7ea]`}>
       <div className="relative">
       <a href={href} className="group relative isolate block aspect-[1.6] overflow-hidden bg-[#153858] focus-visible:-outline-offset-4" aria-label={`${name} tour details`}>
@@ -215,10 +219,10 @@ function SecTitle({ kicker, title, children, action }: { kicker: string; title: 
   return <div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 md:mb-7"><div><p className={eyebrow}>{kicker}</p><h2 className={`${heading} mt-1.5`}>{title}</h2>{children && <p className="mt-2 max-w-2xl leading-6 text-[#464c5e]">{children}</p>}</div>{action}</div>
 }
 
-function Popup({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
+function Popup({ title, children, close, sheet = false }: { title: string; children: ReactNode; close: () => void; sheet?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { const element = ref.current; element?.showModal(); return () => element?.close() }, [])
-  return <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); close() }} className="fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-24px)] max-w-xl overflow-auto overscroll-contain rounded-2xl border border-line bg-white p-4 text-ink shadow-xl backdrop:bg-black/50 sm:p-6">
+  return <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); close() }} className={`fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-24px)] max-w-xl overflow-auto overscroll-contain rounded-2xl border border-line bg-white p-4 text-ink shadow-xl backdrop:bg-black/50 sm:p-6 ${sheet ? 'max-md:top-auto max-md:m-0 max-md:w-full max-md:max-w-none max-md:rounded-b-none max-md:pb-[calc(16px+env(safe-area-inset-bottom))]' : ''}`}>
     <div className="mb-4 flex items-center justify-between gap-2 border-b border-line bg-white pb-2 max-sm:sticky max-sm:-top-4 max-sm:z-10 max-sm:pt-1"><h2 className="text-lg font-semibold">{title}</h2><button type="button" className="grid min-h-11 min-w-11 place-items-center rounded-full text-brand hover:bg-mist" aria-label="Close dialog" onClick={close}><TravelIcon name="x" size={20} /></button></div>
     {children}
   </dialog>
@@ -249,9 +253,23 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
   const [review, setReview] = useState(false)
   const [story, setStory] = useState<number | null>(null)
   const [showMoreTours, setShowMoreTours] = useState(false)
+  const [activeSlide, setActiveSlide] = useState(0)
   const mainRef = useRef<HTMLElement>(null)
   const menuRef = useRef<HTMLDetailsElement>(null)
   const extraToursRef = useRef<HTMLDivElement>(null)
+  const railRef = useRef<HTMLDivElement>(null)
+  const showTourCount = showMoreTours ? featured.length : initialFeaturedCount
+  const readSlides = () => Array.from(railRef.current?.querySelectorAll<HTMLElement>('[data-tour-slide]') ?? [])
+  const slideTo = (index: number) => {
+    const slides = readSlides()
+    const target = slides[index]
+    if (target) railRef.current?.scrollTo({ left: target.offsetLeft - slides[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  }
+  const updateSlide = () => {
+    const slides = readSlides()
+    const stride = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : 0
+    if (stride > 0 && railRef.current) setActiveSlide(Math.min(slides.length - 1, Math.max(0, Math.round(railRef.current.scrollLeft / stride))))
+  }
   useEffect(() => {
     if (showMoreTours) extraToursRef.current?.querySelector('a')?.focus()
   }, [showMoreTours])
@@ -331,8 +349,8 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
       <div className={frame}>
         <section aria-labelledby="finder-title" className="rounded-2xl border border-white bg-white p-4 shadow-[0_12px_35px_-9px_#13366738] sm:px-6 sm:py-5">
           <h2 id="finder-title" className="mb-3 text-xl font-semibold text-[#172138] sm:text-[22px]">Find your Greek escape</h2>
-          <form className="grid items-end gap-3 min-[380px]:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-4" onSubmit={(e) => { e.preventDefault(); findTours() }}>
-            {choiceFields('finder')}<button className={`${button} min-[380px]:col-span-2 lg:col-span-1 lg:min-w-[145px]`}><TravelIcon name="search" size={17} />Find Tours</button>
+          <form className="grid items-end gap-3 min-[375px]:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-4" onSubmit={(e) => { e.preventDefault(); findTours() }}>
+            {choiceFields('finder')}<button className={`${button} min-[375px]:col-span-2 lg:col-span-1 lg:min-w-[145px]`}><TravelIcon name="search" size={17} />Find Tours</button>
           </form>
         </section>
         <ul className="mt-3 grid grid-cols-2 gap-3 border-b border-[#d9e5f4] py-4 text-sm font-medium sm:grid-cols-4 sm:divide-x sm:divide-[#d9e5f4]">{trustItems.map(([label, icon]) => <li className="flex min-w-0 items-center justify-center gap-2 text-center" key={label}><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e5effc] text-brand sm:size-8"><TravelIcon name={icon} size={16} /></span><span>{label}</span></li>)}</ul>
@@ -344,11 +362,21 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
       </div></section>
       <section id="packages" aria-labelledby="featured-title" className="border-y border-[#dce7f4] bg-linear-to-b from-[#edf4fd] to-[#f7faff] py-9 md:py-13"><div className={frame}>
         <CollectionHeading id="featured-title" eyebrow="CURATED JOURNEYS" title="Featured Tours" description="Find your favourite way to experience Greece, from island journeys to local encounters." href="/tours" action="Explore All Tours" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">{featured.slice(0, initialFeaturedCount).map((entry) => <FeaturedTourCard entry={entry} key={entry[0]} />)}</div>
-        <div id="more-featured-tours" ref={extraToursRef} hidden={!showMoreTours}>
-          {showMoreTours && <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:mt-6 lg:grid-cols-3 lg:gap-6">{featured.slice(initialFeaturedCount).map((entry) => <FeaturedTourCard entry={entry} key={entry[0]} />)}</div>}
+        <div className="-mt-2 mb-2 flex items-center justify-between gap-2 sm:hidden">
+          <p className="text-sm font-medium text-[#405473]">Swipe to browse <span className="ml-1 font-semibold text-brand">{activeSlide + 1} / {showTourCount}</span></p>
+          <div className="flex gap-1"><button aria-label="Previous featured tour" disabled={activeSlide === 0} onClick={() => slideTo(activeSlide - 1)} className="grid size-11 place-items-center rounded-full border border-line bg-white text-brand disabled:text-[#677892]"><TravelIcon name="chevron-left" size={17} /></button><button aria-label="Next featured tour" disabled={activeSlide >= showTourCount - 1} onClick={() => slideTo(activeSlide + 1)} className="grid size-11 place-items-center rounded-full border border-line bg-white text-brand disabled:text-[#677892]"><TravelIcon name="chevron-right" size={17} /></button></div>
         </div>
-        <div className="mt-6 flex justify-center"><button type="button" className={outline} aria-expanded={showMoreTours} aria-controls="more-featured-tours" onClick={() => setShowMoreTours((value) => !value)}>{showMoreTours ? 'Show fewer tours' : `Show ${featured.length - initialFeaturedCount} more tours`}<TravelIcon name="chevron-right" size={17} className={showMoreTours ? '-rotate-90' : 'rotate-90'} /></button></div>
+        <div ref={railRef} onScroll={updateSlide} className="relative gap-4 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-4 max-sm:pb-3 sm:grid sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {featured.slice(0, initialFeaturedCount).map((entry) => <FeaturedTourCard entry={entry} key={entry[0]} />)}
+          <div id="more-featured-tours" ref={extraToursRef} hidden={!showMoreTours} className={showMoreTours ? 'contents' : undefined}>{showMoreTours && featured.slice(initialFeaturedCount).map((entry) => <FeaturedTourCard entry={entry} key={entry[0]} />)}</div>
+        </div>
+        <div className="mt-4 flex justify-center sm:mt-6"><button type="button" className={outline} aria-expanded={showMoreTours} aria-controls="more-featured-tours" onClick={() => {
+          if (showMoreTours) {
+            setActiveSlide(Math.min(activeSlide, initialFeaturedCount - 1))
+            if (activeSlide >= initialFeaturedCount) slideTo(initialFeaturedCount - 1)
+          }
+          setShowMoreTours((value) => !value)
+        }}>{showMoreTours ? 'Show fewer tours' : `Show ${featured.length - initialFeaturedCount} more tours`}<TravelIcon name="chevron-right" size={17} className={showMoreTours ? '-rotate-90' : 'rotate-90'} /></button></div>
       </div></section>
       <section id="about" className={`${frame} grid gap-4 py-8 md:grid-cols-[1.08fr_1fr] md:py-11 lg:gap-5`}>
         <div data-reveal className="group relative min-h-62.5 overflow-hidden rounded-2xl bg-mist md:min-h-88"><Picture file="seretis-delphi.webp" alt="Ancient stone columns in the mountain landscape of Delphi" className={`absolute inset-0 size-full object-cover ${photoZoom}`} /><div className="absolute right-4 bottom-4 rounded-xl border border-[#fff4a1] bg-[#fee900] px-5 py-3 text-center text-[#172138] shadow-lg sm:right-5 sm:bottom-5"><strong className="block font-heading text-4xl leading-none">1989</strong><span className="mt-1 block text-sm font-medium">The year it began</span></div></div>
@@ -379,7 +407,7 @@ export default function Home({ openCookies }: { openCookies: () => void }) {
       </section></div>
     </main>
     <HomeFooter openCookies={openCookies} openPlan={openPlan} />
-    {plan && <Popup title="Plan Your Trip" close={() => setPlan(false)}>
+    {plan && <Popup title="Plan Your Trip" close={() => setPlan(false)} sheet>
       <p className="mb-4 leading-6">Build a trip outline. Nothing is sent or booked in this preview.</p>
       <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); setReview(true) }}>
         {choiceFields('plan')}<label className="grid gap-1.5 font-semibold sm:col-span-2">Special requests<textarea className={`${field} min-h-24 py-2`} value={requests} onChange={(e) => { setRequests(e.target.value); setReview(false) }} /></label><button className={`${button} sm:col-span-2`}>Review trip preferences <Arrow /></button>

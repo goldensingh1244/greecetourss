@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import Home from './Home'
 import TourHighlights from './TourHighlights'
-import TravelIcon from './TravelIcon'
+import TravelIcon, { type TravelIconName } from './TravelIcon'
 import { site, mobile, office, email, whatsapp, address, maps, feedback, bank, livepay, destinations, tours, money, reviews, guide, steps, type Tour } from './greece'
 
 const asset = '/europe/'
@@ -182,11 +182,42 @@ function TripCard() {
   </a>
 }
 
+const mobileTabs = [
+  ['Explore', '/#home', 'home'],
+  ['Places', '/#destinations', 'pin'],
+  ['Tours', '/tours#packages', 'compass'],
+  ['Plan', '/#plan', 'calendar'],
+] as const satisfies readonly (readonly [string, string, TravelIconName])[]
+
+function MobileNavigation({ isCatalog }: { isCatalog: boolean }) {
+  const [hash, setHash] = useState(() => location.hash)
+  useEffect(() => {
+    const syncHash = () => setHash(location.hash)
+    window.addEventListener('hashchange', syncHash)
+    return () => window.removeEventListener('hashchange', syncHash)
+  }, [])
+  const active = isCatalog ? 'Tours' : hash === '#destinations' ? 'Places' : hash === '#packages' ? 'Tours' : hash === '#plan' ? 'Plan' : 'Explore'
+
+  return <nav aria-label="App navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-[#dce7f5] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_26px_#173b6b16] md:hidden">
+    <div className="mx-auto grid h-[63px] max-w-lg grid-cols-4 items-center gap-1 px-3">
+      {mobileTabs.map(([label, href, icon]) => <a key={label} href={href} aria-current={active === label ? (isCatalog ? 'page' : 'location') : undefined} className="group flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl text-sm leading-tight font-semibold text-[#405473] focus-visible:-outline-offset-2 aria-[current]:text-brand">
+        <span className="grid h-7 w-12 place-items-center rounded-full group-aria-[current]:bg-[#e5effc]"><TravelIcon name={icon} size={21} /></span>{label}
+      </a>)}
+    </div>
+  </nav>
+}
+
 export default function App() {
   const path = location.pathname.replace(/\/$/, '')
   const tour = tours.find((t) => path === tourDetailsHref(t))
   const [preferences, setPreferences] = useState(false)
-  return <>{path ? <div className={tour ? 'max-md:pb-[calc(72px+env(safe-area-inset-bottom))]' : undefined}><div id="home"><Header />{tour ? <TourDetail tour={tour} /> : <GreeceListing />}</div><Footer openCookies={() => setPreferences(true)} /></div> : <Home openCookies={() => setPreferences(true)} />}<CookieConsent preferences={preferences} setPreferences={setPreferences} /></>
+  return <>
+    <div className={tour ? 'max-md:pb-[calc(var(--mobile-nav-height)+60px)]' : 'max-md:pb-[var(--mobile-nav-height)]'}>
+      {path ? <><div id="home"><Header />{tour ? <TourDetail tour={tour} /> : <GreeceListing />}</div><Footer openCookies={() => setPreferences(true)} /></> : <Home openCookies={() => setPreferences(true)} />}
+    </div>
+    <MobileNavigation isCatalog={!!path} />
+    <CookieConsent preferences={preferences} setPreferences={setPreferences} />
+  </>
 }
 
 function ContactLinks() {
@@ -230,7 +261,7 @@ function CookieConsent({ preferences, setPreferences }: { preferences: boolean; 
     setPreferences(false)
   }
   return <>
-    {!choice && <section aria-label="Cookie consent" className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 max-h-[75dvh] max-w-[560px] overflow-y-auto rounded-xl border border-line bg-white p-4 shadow-lg sm:right-auto sm:left-4">
+    {!choice && <section aria-label="Cookie consent" className="fixed inset-x-3 bottom-[calc(var(--mobile-nav-height)+8px)] z-50 max-h-[60dvh] max-w-[560px] overflow-y-auto rounded-xl border border-line bg-white p-4 shadow-lg sm:right-auto sm:left-4 md:bottom-[max(12px,env(safe-area-inset-bottom))] md:max-h-[75dvh]">
       <h2 className="font-semibold">Cookie preferences</h2><p className="mt-1 text-[#464c5e]">Choose whether to allow optional analytics. This preview does not load analytics and remembers your choice for this tab.</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button className={blue} onClick={() => choose('accept')}>Accept</button>
@@ -317,7 +348,7 @@ function TourDetail({ tour }: { tour: Tour }) {
           <a className="mt-3 inline-flex min-h-11 items-center font-medium text-brand hover:underline" href={tour.url}>Full itinerary and inclusions on GreeceTours.com <Chevron direction="right" size={15} /></a>
         </div>
       </section>
-      <aside aria-label="Booking information" className="rounded-xl border border-line p-4 shadow-sm"><div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-line bg-white px-4 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_#0001] md:static md:block md:border-0 md:p-0 md:shadow-none"><p className="text-sm leading-tight md:text-base">From <strong className="block whitespace-nowrap text-lg md:inline md:text-2xl">{money(tour.price)}</strong></p><a className={`${blue} px-3 md:hidden`} href={tour.url}>Check Availability</a></div><p className="mb-3 leading-6 md:my-3">No payment is required until hotel availability and final pricing are confirmed.</p><a className={`${blue} hidden w-full md:inline-flex`} href={tour.url}>Check Availability</a><a className="mt-2 flex min-h-11 items-center justify-center font-medium text-brand hover:underline" href={whatsapp}>Ask on WhatsApp</a></aside>
+      <aside aria-label="Booking information" className="rounded-xl border border-line p-4 shadow-sm"><div className="fixed inset-x-0 bottom-[var(--mobile-nav-height)] z-30 flex items-center justify-between gap-2 border-t border-line bg-mist px-4 py-2 shadow-[0_-4px_20px_#0001] md:static md:block md:border-0 md:bg-transparent md:p-0 md:shadow-none"><p className="text-sm leading-tight md:text-base">From <strong className="block whitespace-nowrap text-lg md:inline md:text-2xl">{money(tour.price)}</strong></p><a className={`${blue} px-3 md:hidden`} href={tour.url}>Check Availability</a></div><p className="mb-3 leading-6 md:my-3">No payment is required until hotel availability and final pricing are confirmed.</p><a className={`${blue} hidden w-full md:inline-flex`} href={tour.url}>Check Availability</a><a className="mt-2 flex min-h-11 items-center justify-center font-medium text-brand hover:underline" href={whatsapp}>Ask on WhatsApp</a></aside>
     </div>
     {gallery !== null && <Modal title="Tour Gallery" close={() => setGallery(null)}><Photo name={tour.pictures[gallery]} alt={`Tour photo ${gallery + 1}`} className="max-h-[62vh] w-full rounded-lg bg-mist object-contain" eager />{tour.pictures.length > 1 && <div className="mt-2 flex items-center justify-between"><button className="grid size-11 place-items-center" aria-label="Previous photo" onClick={() => setGallery((gallery - 1 + tour.pictures.length) % tour.pictures.length)}><Chevron direction="left" /></button><p role="status">{gallery + 1} / {tour.pictures.length}</p><button className="grid size-11 place-items-center" aria-label="Next photo" onClick={() => setGallery((gallery + 1) % tour.pictures.length)}><Chevron direction="right" /></button></div>}</Modal>}
   </main>
@@ -429,7 +460,7 @@ function GreeceListing() {
       <a aria-label="Chat on WhatsApp" href={whatsapp} className="grid size-[58px] place-items-center rounded-full border border-[#b3b9c6] bg-white text-brand shadow"><Icon name="phone" size={25} /></a>
       <button aria-label="Travel help" onClick={() => setSupport('Travel help')} className="mt-2 grid size-[58px] place-items-center rounded-full border border-[#b3b9c6] bg-[#f4f9fc] shadow"><Photo name="assistant.webp" alt="" className="w-8 object-contain" /></button>
     </div>}
-    {!!selected.length && <div className="fixed inset-x-0 bottom-0 z-30 max-h-[40dvh] overflow-y-auto border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_#0002]"><div className={`${shell} flex flex-wrap items-center gap-2 py-2`}>
+    {!!selected.length && <div className="fixed inset-x-0 bottom-[var(--mobile-nav-height)] z-30 max-h-[40dvh] overflow-y-auto border-t border-line bg-white shadow-[0_-4px_20px_#0002] md:bottom-0 md:pb-[env(safe-area-inset-bottom)]"><div className={`${shell} flex flex-wrap items-center gap-2 py-2`}>
       {compareTours.map((t) => <div key={t.id} className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-line p-1"><Photo name={t.pictures[0]} alt="" className="hidden h-10 w-16 rounded object-cover sm:block" /><span className="min-w-0 flex-1 truncate">{t.name}</span><button aria-label={`Remove ${t.name} from comparison`} onClick={() => toggleCompare(t.id)} className="grid size-11 shrink-0 place-items-center"><Icon name="x" size={16} /></button></div>)}
       <button className="min-h-11 px-2 text-brand" onClick={() => { setSelected([]); setNotice('') }}>Clear All</button>
       <button className={blue} onClick={() => selected.length >= 2 ? setComparison(true) : setNotice('Select at least 2 packages to compare.')}>Compare</button>
