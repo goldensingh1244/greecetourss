@@ -234,7 +234,7 @@ function HelpForm() {
 
 function TripCard() {
   return <a className="relative isolate min-h-[370px] overflow-hidden rounded-xl bg-linear-to-t from-[#fcebd0] to-[#f1bb37] p-5 text-ink" href="https://customize.thomascook.in/">
-    <Photo name="trip-bg.png" alt="" className="absolute inset-0 -z-20 size-full object-cover" /><Photo name="trip.webp" alt="" className="absolute right-0 bottom-0 -z-10 h-full w-full object-contain object-bottom" />
+    <Photo name="trip-bg.png" alt="" className="absolute inset-0 -z-20 size-full object-cover" /><Photo name="trip-traveler.webp" alt="" className="absolute right-0 bottom-0 -z-10 h-[calc(100%-108px)] w-[94%] object-contain object-right-bottom" />
     <h2 className="max-w-58 text-xl font-semibold">Build your own trip in just 10 minutes!</h2><span className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-3 font-medium">Read More <Icon name="arrow-narrow-up-right" sprite="icons" /></span>
   </a>
 }
