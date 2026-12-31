@@ -13,6 +13,18 @@
   --color-ink: #24262d;
   --color-line: #d7dae0;
   --color-mist: #f5faff;
+  --animate-travel-enter: travel-enter 620ms cubic-bezier(.2,.65,.3,1) both;
+  --animate-travel-drift: travel-drift 12s cubic-bezier(.16,.55,.4,1) both;
+}
+
+@keyframes travel-enter {
+  from { opacity: .35; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes travel-drift {
+  from { transform: scale(1.065); }
+  to { transform: scale(1.005); }
 }
 
 @layer base {
@@ -31,6 +43,10 @@
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:has([data-travel-home]) { scroll-behavior: smooth; }
   }
 
   @media (prefers-reduced-motion: reduce) {
